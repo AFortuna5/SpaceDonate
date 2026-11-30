@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/space-theme.css">
+  <script src="/space-field.js" defer></script>
 </head>
 <body class="auth-page">
   <main class="auth-shell">
@@ -18,9 +19,9 @@
         <span>SpaceDonate</span>
       </a>
       <h1>Controle sua live sem sair da cena.</h1>
-      <p>Entre na central para copiar seus links, testar o overlay e preparar o fluxo de apoio antes de transmitir.</p>
+      <p>Entre no seu espaço para copiar seus links, testar o overlay e preparar o fluxo de apoio antes de transmitir.</p>
       <div class="auth-mini-console" aria-hidden="true">
-        mission-control/login<br>
+        orbita/login<br>
         <span>status: aguardando comandante</span>
       </div>
     </section>
@@ -44,7 +45,7 @@
               <button class="pass-toggle" type="button" onclick="togglePass('login-pass', this)" aria-label="Mostrar senha">ver</button>
             </div>
           </div>
-          <button class="btn-primary" type="submit">Entrar na central</button>
+          <button class="btn-primary" type="submit">Entrar no meu espaço</button>
         </form>
 
         <div class="divider" aria-hidden="true">
@@ -157,7 +158,7 @@
         showToast(err.message)
       } finally {
         btn.disabled = false
-        btn.textContent = 'Entrar na central'
+        btn.textContent = 'Entrar no meu espaço'
       }
     })
 

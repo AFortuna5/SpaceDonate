@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/space-theme.css">
+  <script src="/space-field.js" defer></script>
 </head>
 <body class="donate-page">
   <main class="donate-shell">
@@ -18,7 +19,7 @@
           <span class="brand-mark" aria-hidden="true"></span>
           <span>SpaceDonate</span>
         </a>
-        <p class="eyebrow" style="margin-top:46px">modo demonstração de pagamento</p>
+        <p class="signal-note" style="margin-top:46px"><i aria-hidden="true"></i>rota de pagamento em demonstração</p>
         <h1 class="donate-headline">
           Apoie a missão
           <span class="script-line">sem sair da live.</span>
@@ -29,10 +30,14 @@
       </div>
 
       <div>
-        <div class="donation-orbit" aria-label="Informações do donate">
-          <div class="orbit-stat"><strong id="statCount">0</strong><span>QR gerados nesta sessão</span></div>
-          <div class="orbit-stat"><strong>R$ 1</strong><span>valor mínimo</span></div>
-          <div class="orbit-stat"><strong>Pix</strong><span>experiência planejada</span></div>
+        <div class="donate-visual-orbit" id="donateOrbit" aria-label="Visual orbital do valor escolhido">
+          <div class="mini-orbit" aria-hidden="true"><div class="mini-orbit-spin" id="miniOrbitSpin"><span class="mini-orbiter"></span></div></div>
+          <div class="mini-planet" aria-hidden="true"></div>
+          <div class="orbit-readout">
+            <strong id="orbitAmount">sem valor</strong>
+            <span id="orbitStatus">aguardando lançamento</span>
+            <span><b id="statCount">0</b> QR nesta sessão</span>
+          </div>
         </div>
 
         <div class="share-panel">
@@ -111,18 +116,38 @@
   <script>
     const amountInput = document.getElementById('amount')
     const presets = document.querySelectorAll('.preset-btn')
+    const orbitVisual = document.getElementById('donateOrbit')
+    const orbitSpin = document.getElementById('miniOrbitSpin')
+    const orbitAmount = document.getElementById('orbitAmount')
+    const orbitStatus = document.getElementById('orbitStatus')
+
+    function updateOrbit() {
+      const amount = Number(amountInput.value || 0)
+      if (!orbitVisual || !orbitAmount || !orbitStatus) return
+      const scale = amount >= 1 ? Math.min(1.72, 0.72 + Math.sqrt(amount) / 7.5) : 0.82
+      orbitVisual.style.setProperty('--orbit-scale', scale.toFixed(2))
+      if (orbitSpin) orbitSpin.style.animationDuration = amount >= 1 ? Math.max(4.8, 12 - Math.sqrt(amount)).toFixed(2) + 's' : '12s'
+      orbitAmount.textContent = amount >= 1
+        ? amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : 'sem valor'
+      orbitStatus.textContent = amount >= 1 ? 'órbita calculada' : 'aguardando lançamento'
+    }
 
     presets.forEach(btn => {
       btn.addEventListener('click', () => {
         presets.forEach(b => b.classList.remove('active'))
         btn.classList.add('active')
         amountInput.value = btn.dataset.val
+        updateOrbit()
       })
     })
 
     amountInput.addEventListener('input', () => {
       presets.forEach(b => b.classList.toggle('active', b.dataset.val === amountInput.value))
+      updateOrbit()
     })
+
+    updateOrbit()
 
     const form = document.getElementById('donationForm')
     const statusEl = document.getElementById('status')
@@ -180,6 +205,10 @@
 
         const counter = document.getElementById('statCount')
         counter.textContent = String(Number(counter.textContent || '0') + 1)
+        const orbitRect = orbitVisual?.getBoundingClientRect()
+        const burstX = orbitRect && orbitRect.width ? orbitRect.left + orbitRect.width * 0.28 : window.innerWidth * 0.5
+        const burstY = orbitRect && orbitRect.height ? orbitRect.top + orbitRect.height * 0.72 : window.innerHeight * 0.5
+        window.spaceBurst?.(burstX, burstY, '240, 171, 252')
       } catch (err) {
         setStatus(err.message, 'error')
       } finally {

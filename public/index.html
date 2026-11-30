@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SpaceDonate: página de doações Pix, overlay para OBS e alertas para streamers.">
-  <title>SpaceDonate — Central de doações para lives</title>
+  <meta name="description" content="SpaceDonate: doações Pix, overlay para OBS e alertas espaciais para streamers.">
+  <title>SpaceDonate — Doações em órbita</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/space-theme.css">
+  <script src="/space-field.js" defer></script>
 </head>
-<body>
+<body class="home-page">
   <header class="site-nav">
     <div class="wrap nav-inner">
       <a class="brand" href="/index.html" target="_top" aria-label="SpaceDonate">
@@ -18,10 +19,10 @@
         <span>SpaceDonate</span>
       </a>
       <nav class="nav-links" aria-label="Principal">
-        <a href="#recursos">Recursos</a>
-        <a href="#como-funciona">Como funciona</a>
-        <a href="/donate.html" target="_top">Página de donate</a>
-        <a href="/overlay.html?test=true" target="_top">Testar overlay</a>
+        <a href="#recursos">Constelação</a>
+        <a href="#como-funciona">Rota</a>
+        <a href="/donate.html" target="_top">Donate</a>
+        <a href="/overlay.html?test=true" target="_top">Overlay</a>
       </nav>
       <div class="nav-actions">
         <a class="btn ghost" href="/login.html" target="_top">Login</a>
@@ -31,132 +32,180 @@
   </header>
 
   <main>
-    <section class="wrap landing-hero">
-      <div class="hero-copy">
-        <p class="eyebrow">central de apoio para streamers</p>
-        <h1 class="hero-title">
-          Sua live no ar.
-          <span class="line-break">O apoio entra em <span class="orbital-word">órbita.</span></span>
+    <section class="wrap space-hero" aria-labelledby="heroTitle">
+      <div class="space-copy">
+        <p class="signal-note"><i aria-hidden="true"></i>gravidade ligada — mova o cursor pelo céu</p>
+        <h1 class="space-title" id="heroTitle">
+          <span>Doações</span>
+          <span class="title-indent">entram</span>
+          <span>em órbita.</span>
         </h1>
         <p class="hero-lead">
-          Uma página de donate direta, um overlay pensado para OBS e uma experiência visual que transforma cada Pix em um momento da transmissão — não em mais uma notificação genérica.
+          SpaceDonate transforma o Pix da sua comunidade em um evento da transmissão: uma página pública para apoiar, um overlay transparente para o OBS e alertas que parecem pertencer ao espaço da live.
         </p>
         <div class="hero-actions">
-          <a class="btn primary" href="/login.html?tab=signup" target="_top"><span class="icon-dot" aria-hidden="true"></span>Criar minha central</a>
-          <a class="btn ghost" href="/donate.html" target="_top">Ver página de donate</a>
+          <a class="btn primary" href="/login.html?tab=signup" target="_top">Criar meu espaço</a>
+          <button class="btn ghost simulate-btn" id="simulateDonate" type="button">Ver um donate cruzar o céu</button>
         </div>
-        <div class="signal-strip" aria-label="Características principais">
-          <div class="signal-item"><strong>Pix</strong><span>fluxo de apoio com QR e código copiável</span></div>
-          <div class="signal-item"><strong>OBS</strong><span>overlay transparente para Browser Source</span></div>
-          <div class="signal-item"><strong>Live</strong><span>alertas com fila, voz e hierarquia visual</span></div>
-        </div>
+        <p class="notice" id="authNotice" role="status" aria-live="polite"></p>
+        <p class="hero-proof">O campo de estrelas reage ao cursor. O donate de demonstração atravessa a órbita e sai de cena — como o alerta deve fazer durante uma live.</p>
       </div>
 
-      <div class="command-console panel" aria-label="Prévia da central SpaceDonate">
-        <div class="console-top">
-          <div class="console-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span>mission-control/live-feed</span>
+      <div class="orbital-scene" id="orbitalScene" aria-label="Demonstração orbital de uma doação">
+        <div class="scene-depth" id="sceneDepth">
+          <div class="gravity-halo" aria-hidden="true"></div>
+          <div class="orbit-ring" aria-hidden="true"><div class="orbit-spin"><span class="orbiter"></span></div></div>
+          <div class="orbit-ring ring-two" aria-hidden="true"><div class="orbit-spin"><span class="orbiter"></span></div></div>
+          <div class="planet" aria-hidden="true"></div>
+          <div class="orbit-chip">
+            <strong>AnaLive</strong>
+            <span>R$ 25 entrou em órbita</span>
+          </div>
+          <div class="live-chip"><i aria-hidden="true"></i><span>overlay aguardando sinal</span></div>
         </div>
-        <div class="console-screen">
-          <div class="live-status"><strong>ON AIR</strong><span>canal: sua-live</span></div>
-          <div class="alert-demo">
-            <div class="alert-demo-top">
-              <div class="alert-orb">R$</div>
-              <div>
-                <span class="alert-name">AnaLive</span>
-                <span class="alert-value">R$ 25,00 · agora</span>
-              </div>
-            </div>
-            <p class="alert-message">“Mandou um salve para o chat e turbinou a missão da live.”</p>
-          </div>
-          <div class="console-bars" aria-hidden="true">
-            <i style="--w:72%"></i><i style="--w:46%"></i><i style="--w:84%"></i>
-          </div>
-        </div>
-        <aside class="auth-panel" id="acesso" aria-label="Acesso SpaceDonate">
-          <h2>Entrar na central</h2>
-          <p>Acesse seu painel, copie seus links e prepare o overlay antes da transmissão.</p>
-          <div class="auth-actions">
-            <a class="btn primary full" href="/login.html?tab=signup" target="_top">Criar conta com e-mail</a>
-            <a class="btn full" href="/login.html" target="_top">Já tenho conta</a>
-          </div>
-          <div class="notice" id="authNotice" role="status" aria-live="polite"></div>
-        </aside>
+        <p class="scene-caption">o cursor curva a luz das estrelas</p>
       </div>
     </section>
 
-    <section class="section" id="recursos">
+    <section class="constellation-section" id="recursos">
       <div class="wrap">
-        <div class="section-heading">
-          <h2>Ferramentas com cara de transmissão, não de formulário.</h2>
-          <p>O produto foi desenhado em torno do momento da live: receber, avisar, celebrar e continuar jogando ou conversando sem fricção.</p>
+        <div class="constellation-intro">
+          <h2>Doação, mensagem e alerta no mesmo céu.</h2>
+          <p>Cada peça foi desenhada para a transmissão: apoiar sem fricção, avisar sem poluir a tela e testar tudo antes de entrar ao vivo.</p>
         </div>
-        <div class="feature-grid">
-          <article class="feature">
-            <div class="feature-icon">PX</div>
-            <h3>Página de donate</h3>
-            <p>Um link simples para receber valor, nome e mensagem com uma experiência visual digna da sua comunidade.</p>
+
+        <div class="constellation-map">
+          <svg class="constellation-lines" viewBox="0 0 1000 570" aria-hidden="true" focusable="false">
+            <path d="M120 145 C260 38 350 100 470 86 S670 168 760 260 S620 430 420 440 S190 322 120 145" />
+            <path d="M470 86 C500 190 590 225 760 260" />
+            <path d="M420 440 C320 340 250 260 120 145" />
+          </svg>
+
+          <article class="constellation-node node-a">
+            <h3>Página pública de donate</h3>
+            <p>Um link direto para valor, nome e mensagem. A experiência visual pertence à sua live, não a um checkout esquecível.</p>
           </article>
-          <article class="feature">
-            <div class="feature-icon">OB</div>
-            <h3>Overlay para OBS</h3>
-            <p>Alerta transparente, legível em cena e pensado para não competir com gameplay, webcam ou chat.</p>
+
+          <article class="constellation-node node-b">
+            <h3>Overlay transparente</h3>
+            <p>Alerta legível dentro do OBS, pensado para conviver com gameplay, webcam e chat sem disputar a tela.</p>
           </article>
-          <article class="feature">
-            <div class="feature-icon">VQ</div>
-            <h3>Fila e voz</h3>
-            <p>Alertas entram em sequência e podem ser lidos em voz alta no navegador quando a mensagem chega.</p>
+
+          <article class="constellation-node node-c">
+            <h3>Fila de alertas</h3>
+            <p>Doações entram uma de cada vez, com saída clara da cena. Nada de empilhar ruído visual no meio da transmissão.</p>
           </article>
-          <article class="feature">
-            <div class="feature-icon">MT</div>
-            <h3>Metas e presença</h3>
-            <p>Estrutura preparada para metas, progresso e status da live — sem transformar o painel em uma planilha fria.</p>
+
+          <article class="constellation-node node-d">
+            <h3>Integrações honestas</h3>
+            <p>O que ainda depende de Pix real, OAuth ou webhook aparece como pendente — nunca como funcionalidade fingida.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="como-funciona">
+    <section class="flight-section" id="como-funciona">
       <div class="wrap">
-        <div class="section-heading">
-          <h2>Do cadastro ao alerta na tela.</h2>
-          <p>O fluxo ideal é curto: criar a conta, publicar o link e encaixar o overlay na cena. O que ainda depende de integração fica explícito no painel.</p>
-        </div>
-        <div class="flow-list">
-          <article class="flow-step">
+        <h2>Três manobras até o alerta.</h2>
+        <p>A rota é curta porque o streamer precisa testar tudo antes de entrar no ar, não montar uma infraestrutura.</p>
+
+        <ol class="flight-path">
+          <li>
             <h3>Crie seu espaço</h3>
-            <p>Escolha o nome do canal e entre no painel para acessar seus links públicos e de teste.</p>
-          </article>
-          <article class="flow-step">
-            <h3>Compartilhe o donate</h3>
-            <p>Coloque a página no chat, na descrição da live ou nas redes sociais para receber apoio.</p>
-          </article>
-          <article class="flow-step">
-            <h3>Adicione ao OBS</h3>
-            <p>Use o overlay como Browser Source, deixe o fundo transparente e teste antes de entrar no ar.</p>
-          </article>
-        </div>
+            <p>Cadastre o canal e receba os links públicos da sua página de donate e do overlay.</p>
+          </li>
+          <li>
+            <h3>Compartilhe o link</h3>
+            <p>Coloque o donate no chat, na descrição ou nas redes. A comunidade apoia sem sair da transmissão.</p>
+          </li>
+          <li>
+            <h3>Encaixe no OBS</h3>
+            <p>Adicione o overlay como Browser Source e teste o alerta antes da live começar.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="wrap cta-panel">
-      <div>
-        <h2>Pronto para colocar sua central no ar?</h2>
-        <p>Crie uma conta local, teste a página de donate e valide o overlay antes da próxima transmissão.</p>
-      </div>
+    <section class="launch-cta">
+      <h2>Pronto para abrir essa órbita?</h2>
+      <p>Crie sua conta, teste a página de donate e veja o alerta atravessar a cena antes da próxima transmissão.</p>
       <a class="btn primary" href="/login.html?tab=signup" target="_top">Criar conta grátis</a>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>SpaceDonate · central de apoio para lives</span>
+      <span>SpaceDonate · doações em órbita</span>
       <span><a href="/donate.html" target="_top">Donate</a> · <a href="/overlay.html?test=true" target="_top">Overlay teste</a></span>
     </div>
   </footer>
 
   <script>
     const notice = document.getElementById('authNotice')
+    const scene = document.getElementById('orbitalScene')
+    const sceneDepth = document.getElementById('sceneDepth')
+    const simulateButton = document.getElementById('simulateDonate')
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches
+    const signalNote = document.querySelector('.signal-note')
+    if (coarsePointer && signalNote) {
+      signalNote.innerHTML = '<i aria-hidden="true"></i>gravidade ligada — toque e arraste pelo céu'
+    }
+
+    if (scene && sceneDepth && !reduceMotion) {
+      let targetX = 0
+      let targetY = 0
+      let currentX = 0
+      let currentY = 0
+
+      window.addEventListener('pointermove', (event) => {
+        targetX = (event.clientX / window.innerWidth - 0.5) * 8
+        targetY = (event.clientY / window.innerHeight - 0.5) * -7
+      }, { passive: true })
+
+      const tiltScene = () => {
+        currentX += (targetX - currentX) * 0.07
+        currentY += (targetY - currentY) * 0.07
+        sceneDepth.style.setProperty('--scene-ry', currentX.toFixed(3) + 'deg')
+        sceneDepth.style.setProperty('--scene-rx', currentY.toFixed(3) + 'deg')
+        requestAnimationFrame(tiltScene)
+      }
+      requestAnimationFrame(tiltScene)
+    }
+
+    const demoDonations = [
+      ['NinjaDoChat', 'R$ 10 entrou em órbita'],
+      ['LuaNoAlt', 'R$ 25 abriu uma nova rota'],
+      ['ClipadoBR', 'R$ 50 passou pelo horizonte']
+    ]
+    let demoIndex = 0
+    let activeDemo = null
+
+    simulateButton?.addEventListener('click', () => {
+      if (!scene) return
+      activeDemo?.remove()
+
+      const [name, text] = demoDonations[demoIndex % demoDonations.length]
+      demoIndex += 1
+
+      const alert = document.createElement('div')
+      alert.className = 'demo-alert'
+      alert.innerHTML = `<strong>${name}</strong><span>${text}</span>`
+      scene.appendChild(alert)
+      activeDemo = alert
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        alert.classList.add('visible')
+        const rect = scene.getBoundingClientRect()
+        window.spaceBurst?.(rect.left + rect.width / 2, rect.top + rect.height / 2, '240, 171, 252')
+      }))
+
+      window.setTimeout(() => alert.classList.add('departing'), 2300)
+      window.setTimeout(() => {
+        if (activeDemo === alert) activeDemo = null
+        alert.remove()
+      }, 3350)
+    })
 
     async function loadAuthStatus() {
       try {
