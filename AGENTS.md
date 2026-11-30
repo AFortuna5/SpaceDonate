@@ -1,9 +1,9 @@
 # Project instructions
 
-- In this project, commit code changes after completing them.
+- In this project, commit and deploy code changes after completing them.
 - Commit messages must not mention Devin or any AI assistant.
 - Do not add AI assistant co-authors to commits.
-- Do not push unless the user explicitly asks.
+- Deploy production changes so the live site stays updated.
 
 ## Verification
 
