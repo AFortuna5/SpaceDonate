@@ -34,7 +34,6 @@
   <main>
     <section class="wrap space-hero" aria-labelledby="heroTitle">
       <div class="space-copy">
-        <p class="signal-note"><i aria-hidden="true"></i>gravidade ligada — mova o cursor pelo céu</p>
         <h1 class="space-title" id="heroTitle">
           <span>Doações</span>
           <span class="title-indent">entram</span>
@@ -48,7 +47,6 @@
           <button class="btn ghost simulate-btn" id="simulateDonate" type="button">Ver um donate cruzar o céu</button>
         </div>
         <p class="notice" id="authNotice" role="status" aria-live="polite"></p>
-        <p class="hero-proof">O campo de estrelas reage ao cursor. O donate de demonstração atravessa a órbita e sai de cena — como o alerta deve fazer durante uma live.</p>
       </div>
 
       <div class="orbital-scene" id="orbitalScene" aria-label="Demonstração orbital de uma doação">
@@ -63,7 +61,6 @@
           </div>
           <div class="live-chip"><i aria-hidden="true"></i><span>overlay aguardando sinal</span></div>
         </div>
-        <p class="scene-caption">o cursor curva a luz das estrelas</p>
       </div>
     </section>
 
@@ -98,7 +95,7 @@
 
           <article class="constellation-node node-d">
             <h3>Integrações honestas</h3>
-            <p>O que ainda depende de Pix real, OAuth ou webhook aparece como pendente — nunca como funcionalidade fingida.</p>
+            <p>O que ainda depende de Pix real, OAuth ou webhook aparece como pendente, nunca como funcionalidade fingida.</p>
           </article>
         </div>
       </div>
@@ -135,8 +132,8 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>SpaceDonate · doações em órbita</span>
-      <span><a href="/donate.html" target="_top">Donate</a> · <a href="/overlay.html?test=true" target="_top">Overlay teste</a></span>
+      <span>SpaceDonate</span>
+      <span><a href="/donate.html" target="_top">Donate</a> / <a href="/overlay.html?test=true" target="_top">Overlay teste</a></span>
     </div>
   </footer>
 
@@ -146,11 +143,6 @@
     const sceneDepth = document.getElementById('sceneDepth')
     const simulateButton = document.getElementById('simulateDonate')
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const coarsePointer = window.matchMedia('(pointer: coarse)').matches
-    const signalNote = document.querySelector('.signal-note')
-    if (coarsePointer && signalNote) {
-      signalNote.innerHTML = '<i aria-hidden="true"></i>gravidade ligada — toque e arraste pelo céu'
-    }
 
     if (scene && sceneDepth && !reduceMotion) {
       let targetX = 0

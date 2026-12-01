@@ -19,7 +19,6 @@
           <span class="brand-mark" aria-hidden="true"></span>
           <span>SpaceDonate</span>
         </a>
-        <p class="signal-note" style="margin-top:46px"><i aria-hidden="true"></i>rota de pagamento em demonstração</p>
         <h1 class="donate-headline">
           Apoie a missão
           <span class="script-line">sem sair da live.</span>
@@ -196,10 +195,10 @@
         pixDisplay.textContent = result.brCode
         pixCodeVal = result.brCode
         const realPix = result.provider === 'abacatepay'
-        pixLabel.textContent = realPix ? 'QR Code Pix gerado' : 'QR Code gerado — demonstração'
+        pixLabel.textContent = realPix ? 'QR Code Pix gerado' : 'QR Code de demonstração'
         pixNote.textContent = realPix
-          ? 'pagamento real via AbacatePay — o alerta aparece após confirmação'
-          : 'placeholder local — nenhum pagamento real será cobrado'
+          ? 'pagamento real via AbacatePay. O alerta aparece após confirmação'
+          : 'demonstração local. Nenhum pagamento real será cobrado'
         pixResult.classList.add('open')
         setStatus('QR de demonstração gerado.', 'success')
 
