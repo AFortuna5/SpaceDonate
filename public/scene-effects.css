@@ -1,0 +1,44 @@
+.enter-subir,.enter-lateral,.enter-expandir,.enter-eclipse,.exit-desvanecer,.exit-subir,.exit-lateral {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 280ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.exit-desvanecer,.exit-subir,.exit-lateral { animation-duration: 220ms; }
+.enter-subir { animation-name: enter-subir; }
+.enter-lateral { animation-name: enter-lateral; }
+.enter-expandir { animation-name: enter-expandir; }
+.enter-eclipse { animation-name: enter-eclipse; animation-duration: 360ms; }
+.exit-desvanecer { animation-name: exit-fade; }
+.exit-subir { animation-name: exit-up; }
+.exit-lateral { animation-name: exit-left; }
+@keyframes enter-subir { from { opacity: 0; transform: translateY(24%); } }
+@keyframes enter-lateral { from { opacity: 0; transform: translateX(-42%); } }
+@keyframes enter-expandir { from { opacity: 0; transform: scale(.94); } }
+@keyframes enter-eclipse { from { opacity: .25; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes exit-fade { to { opacity: 0; } }
+@keyframes exit-up { to { opacity: 0; transform: translateY(-22%); } }
+@keyframes exit-left { to { opacity: 0; transform: translateX(-36%); } }
+.fx-pulso { transform-box: fill-box; transform-origin: center; animation: fx-pulse 2.8s ease-in-out infinite; }
+@keyframes fx-pulse { 50% { transform: scale(1.018); opacity: .88; } }
+.fx-orbit-ring { transform-box: fill-box; transform-origin: center; animation: fx-spin 7s linear infinite; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-comet { animation: fx-comet 3.8s linear infinite; }
+@keyframes fx-comet { 0% { opacity: 0; transform: translateX(-72px); } 16% { opacity: .9; } 42%,100% { opacity: 0; transform: translateX(360px); } }
+.fx-scan-bar { animation: fx-scan-move 3.4s linear infinite; }
+@keyframes fx-scan-move { from { transform: translateY(0); } to { transform: translateY(84px); } }
+.fx-glitch { animation: fx-glitch 2.2s steps(1,end) infinite; }
+@keyframes fx-glitch {
+  0%, 88%, 100% { transform: translate(0,0); opacity: 1; }
+  89% { transform: translate(2px,-1px); opacity: .82; }
+  91% { transform: translate(-2px,1px); opacity: 1; }
+  93% { transform: translate(1px,0); opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-subir,.enter-lateral,.enter-expandir,.enter-eclipse { animation-name: enter-fade-reduced; animation-duration: 180ms; }
+  .exit-subir,.exit-lateral { animation-name: exit-fade; }
+  .fx-pulso,.fx-orbit-ring,.fx-comet,.fx-scan-bar,.fx-glitch { animation: none; }
+  .fx-comet,.fx-scan-bar { opacity: 0; }
+}
+@keyframes enter-fade-reduced { from { opacity: 0; } }

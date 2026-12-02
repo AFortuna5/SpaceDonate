@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 import { Canvas, Mark } from './Canvas';
-import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example, publicImage } from '@/lib/scene';
-import type { Layer, Scene, Kind, Form } from '@/lib/scene';
+import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example, publicImage, typefaces, fontSpec, effects, effectInfo, entrances, entranceInfo, exits, exitInfo } from '@/lib/scene';
+import type { Layer, Scene, Kind, Form, Effect, Entrance, Exit, TypefaceId } from '@/lib/scene';
 import './studio.css';
 
 const storage='spacedonate:scene:v1';
+function Hint({children}:{children:ReactNode}) { return <p className="hint">{children}</p>; }
+
 export default function Studio() {
   const [scene,setScene]=useState<Scene>(presets[0]), [sel,select]=useState('layer-2');
   const [hydrated,ready]=useState(false), [note,notify]=useState(''),[saved,saveStatus]=useState('');
@@ -17,13 +19,16 @@ export default function Studio() {
   const drag=useRef<{id:string;x:number;y:number}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const l=scene.layers.find(item=>item.id===sel);
+
   useEffect(()=>{
     try{const draft=localStorage.getItem(storage);if(draft){const s=readScene(draft);setScene(s);select(s.layers.at(-1)?.id??'');}}
     catch{notify('O rascunho não pôde ser aberto. Escolha um modelo para continuar.');}
     ready(true);return()=>clearTimeout(timer.current);
   },[]);
   useEffect(()=>{if(hydrated)try{localStorage.setItem(storage,JSON.stringify(scene));saveStatus('Rascunho salvo neste navegador');}catch{saveStatus('Armazenamento indisponível. Exporte o arquivo da cena.');}},[scene,hydrated]);
+
   function update(id:string,patch:Partial<Layer>){setScene(s=>({...s,layers:s.layers.map(a=>a.id===id?contain({...a,...patch}):a)}));}
+  function updateScene(patch:Partial<Scene>){setScene(s=>({...s,...patch}));}
   function replace(s:Scene){undo.current=scene;setScene(s);select(s.layers.at(-1)?.id??'');hideAlert(false);notify('Composição alterada.');}
   function add(){
     if(scene.layers.length>=12)return;
@@ -50,6 +55,7 @@ export default function Studio() {
     setOutput(location.origin+'/cena#'+fragment.toString());loading(false);
   }
   function backup(){const url=URL.createObjectURL(new Blob([JSON.stringify(scene)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='spacedonate-cena.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
   return <main className="studio"><header className="studioNav"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true"/>SpaceDonate</a><a href="/dashboard">Meu painel</a></header>
     <div className="studioHeading"><div><h1>Estúdio de cenas</h1><p>Monte o que aparece por cima da sua transmissão.</p></div><button className="send" onClick={exportObs}>Usar no OBS</button></div>
     <nav className="modelStrip" aria-label="Aplicar modelo">{presets.map((p,i)=><button key={p.name} aria-label={'Aplicar '+p.name} onClick={()=>replace(p)}>
@@ -64,19 +70,61 @@ export default function Studio() {
       <div className="tools"><select aria-label="Tipo de nova camada" value={addKind} onChange={e=>chooseKind(e.target.value as Kind)}>{kinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select><button onClick={add} disabled={scene.layers.length>=12}>Adicionar camada</button><span>{scene.layers.length}/12</span></div>
     </section>
     <aside className="inspector"><h2>{l?labels[l.kind]:'Ajustes da cena'}</h2>
-      {l&&<>{(l.kind==='seal'||l.kind==='alert')&&<label>Desenho<select value={l.form} onChange={e=>update(sel,{form:e.target.value as Form})}>{forms.map((f,i)=><option key={f} value={f}>{['Anel','Onda','Eclipse'][i]}</option>)}</select></label>}
-        {l.kind==='image'&&<form key={l.id} onSubmit={e=>{e.preventDefault();const src=String(new FormData(e.currentTarget).get('src')||'').trim();if(!publicImage(src)){notify('Use o endereço HTTPS público da imagem.');return;}update(sel,{src});notify('Imagem vinculada. Confira a prévia antes de exportar.');}}><label>Endereço da sua arte<input type="url" name="src" placeholder="https://…" defaultValue={l.src||''} maxLength={720} required/></label><p>O OBS carrega a imagem desse endereço. Use um link público, sem senha.</p><button>Aplicar imagem</button></form>}
-        {(l.kind==='alert'||l.kind==='title')&&<><label>Texto<input value={l.text} maxLength={64} onChange={e=>update(sel,{text:e.target.value})}/></label><label>Letra<select value={l.font} onChange={e=>update(sel,{font:e.target.value as Layer['font']})}><option value="display">Michroma</option><option value="body">Chakra Petch</option></select></label></>}
-        {l.kind!=='image'&&<div className="pair"><label>Cor do desenho<input type="color" value={l.color} onChange={e=>update(sel,{color:e.target.value})}/></label>{(l.kind==='alert'||l.kind==='title')&&<label>Cor do texto<input type="color" value={l.ink} onChange={e=>update(sel,{ink:e.target.value})}/></label>}</div>}
-        <label>Tamanho <output>{Math.round(l.scale*100)}%</output><input type="range" min="35" max="200" value={Math.round(l.scale*100)} onChange={e=>update(sel,{scale:+e.target.value/100})}/></label>
-        <label>Opacidade <output>{l.opacity}%</output><input type="range" min="0" max="100" value={l.opacity} onChange={e=>update(sel,{opacity:+e.target.value})}/></label>
-        <div className="pair">{(['x','y'] as const).map((axis,i)=><label key={axis}>Posição {axis.toUpperCase()}<input type="number" min="0" max={Math.floor((i?540:960)-sizes[l.kind][i]*l.scale)} value={l[axis]} onChange={e=>update(sel,{[axis]:+e.target.value})}/></label>)}</div>
-        <label className="check"><input type="checkbox" checked={l.display} onChange={e=>update(sel,{display:e.target.checked})}/>Visível na live</label>
-        <div className="tools"><button onClick={()=>reorder(1)} disabled={l===scene.layers.at(-1)}>Avançar</button><button onClick={()=>reorder(-1)} disabled={l===scene.layers[0]}>Recuar</button><button onClick={()=>replace({...scene,layers:scene.layers.filter(a=>a.id!==sel)})}>Remover</button></div>
+      {l&&<>
+        <details open><summary>Conteúdo</summary>
+          <Hint>Controla o que a camada mostra. Camadas sem texto usam apenas desenho, moldura ou imagem.</Hint>
+          {(l.kind==='seal'||l.kind==='alert')&&<label>Desenho<select value={l.form} onChange={e=>update(sel,{form:e.target.value as Form})}>{forms.map((f,i)=><option key={f} value={f}>{['Anel','Onda','Eclipse'][i]}</option>)}</select></label>}
+          {(l.kind==='seal'||l.kind==='alert')&&<Hint>Anel usa o planeta orbitado; Onda usa barras de rádio; Eclipse usa a lua encoberta.</Hint>}
+          {(l.kind==='alert'||l.kind==='title')&&<label>Texto<input value={l.text} maxLength={64} onChange={e=>update(sel,{text:e.target.value})}/></label>}
+          {l.kind==='alert'&&<Hint>Esse texto aparece acima do nome e do valor do apoiador.</Hint>}
+          {l.kind==='image'&&<form key={l.id} onSubmit={e=>{e.preventDefault();const src=String(new FormData(e.currentTarget).get('src')||'').trim();if(!publicImage(src)){notify('Use o endereço HTTPS público da imagem.');return;}update(sel,{src});notify('Imagem vinculada. Confira a prévia antes de exportar.');}}><label>Endereço da sua arte<input type="url" name="src" placeholder="https://…" defaultValue={l.src||''} maxLength={720} required/></label><Hint>O OBS carrega a imagem desse endereço. Use um link público, sem senha, e confira se você tem direito de usar a arte.</Hint><button>Aplicar imagem</button></form>}
+        </details>
+        <details open><summary>Tipografia e cores</summary>
+          <Hint>Define como os textos e traços aparecem na transmissão. Prefira contraste alto para leitura rápida.</Hint>
+          {(l.kind==='alert'||l.kind==='title')&&<>
+            <label>Fonte<select value={l.typeface} onChange={e=>update(sel,{typeface:e.target.value as TypefaceId})}>{typefaces.map(font=><option key={font.id} value={font.id}>{font.name}</option>)}</select></label>
+            <Hint>{fontSpec(l.typeface).note}.</Hint>
+            <label>Escala do texto <output>{l.textScale}%</output><input type="range" min="50" max="160" value={l.textScale} onChange={e=>update(sel,{textScale:+e.target.value})}/></label>
+            <Hint>Aumenta ou reduz só os caracteres, sem mover a moldura inteira.</Hint>
+          </>}
+          {l.kind!=='image'&&<div className="pair"><label>Cor do desenho<input type="color" value={l.color} onChange={e=>update(sel,{color:e.target.value})}/></label>{(l.kind==='alert'||l.kind==='title')&&<label>Cor do texto<input type="color" value={l.ink} onChange={e=>update(sel,{ink:e.target.value})}/></label>}</div>}
+          {l.kind==='alert'&&<label>Cor do painel<input type="color" value={l.panel} onChange={e=>update(sel,{panel:e.target.value})}/></label>}
+          {l.kind!=='image'&&<label>Brilho <output>{l.glow}%</output><input type="range" min="0" max="100" value={l.glow} onChange={e=>update(sel,{glow:+e.target.value})}/></label>}
+          {l.kind!=='image'&&<Hint>O brilho cria uma névoa colorida ao redor do texto e dos traços. Use valores baixos para não estourar a imagem.</Hint>}
+        </details>
+        <details open><summary>Posição e forma</summary>
+          <Hint>Você também pode arrastar a camada diretamente na prévia. Os números servem para ajuste fino.</Hint>
+          <label>Tamanho <output>{Math.round(l.scale*100)}%</output><input type="range" min="35" max="200" value={Math.round(l.scale*100)} onChange={e=>update(sel,{scale:+e.target.value/100})}/></label>
+          <label>Rotação <output>{l.rotation}°</output><input type="range" min="-180" max="180" value={l.rotation} onChange={e=>update(sel,{rotation:+e.target.value})}/></label>
+          <label>Opacidade <output>{l.opacity}%</output><input type="range" min="0" max="100" value={l.opacity} onChange={e=>update(sel,{opacity:+e.target.value})}/></label>
+          <div className="pair">{(['x','y'] as const).map((axis,i)=><label key={axis}>Posição {axis.toUpperCase()}<input type="number" min="0" max={Math.floor((i?540:960)-sizes[l.kind][i]*l.scale)} value={l[axis]} onChange={e=>update(sel,{[axis]:+e.target.value})}/></label>)}</div>
+          <Hint>X mede a distância da esquerda; Y mede a distância do topo. A cena usa proporção 16:9.</Hint>
+        </details>
+        <details open><summary>Movimento e efeito</summary>
+          <label>Efeito contínuo<select value={l.effect} onChange={e=>update(sel,{effect:e.target.value as Effect})}>{effects.map(effect=><option key={effect} value={effect}>{effectInfo[effect].name}</option>)}</select></label>
+          <Hint>{effectInfo[l.effect].note}.</Hint>
+          {l.kind==='alert'&&<>
+            <label>Entrada do alerta<select value={l.entrance} onChange={e=>update(sel,{entrance:e.target.value as Entrance})}>{entrances.map(entrance=><option key={entrance} value={entrance}>{entranceInfo[entrance].name}</option>)}</select></label>
+            <Hint>{entranceInfo[l.entrance].note}.</Hint>
+            <label>Saída do alerta<select value={l.exit} onChange={e=>update(sel,{exit:e.target.value as Exit})}>{exits.map(exit=><option key={exit} value={exit}>{exitInfo[exit].name}</option>)}</select></label>
+            <Hint>{exitInfo[l.exit].note}.</Hint>
+          </>}
+          {l.kind!=='alert'&&<Hint>Entrada e saída são exclusivas do alerta porque as outras camadas permanecem na tela.</Hint>}
+        </details>
+        <details><summary>Ordem e visibilidade</summary>
+          <Hint>Camadas mais avançadas ficam por cima das outras quando há sobreposição.</Hint>
+          <label className="check"><input type="checkbox" checked={l.display} onChange={e=>update(sel,{display:e.target.checked})}/>Visível na live</label>
+          <div className="tools"><button onClick={()=>reorder(1)} disabled={l===scene.layers.at(-1)}>Avançar</button><button onClick={()=>reorder(-1)} disabled={l===scene.layers[0]}>Recuar</button><button onClick={()=>replace({...scene,layers:scene.layers.filter(a=>a.id!==sel)})}>Remover</button></div>
+        </details>
       </>}
-      <details open={!l||undefined}><summary>Configuração da cena</summary><label>Nome da cena<input maxLength={48} value={scene.name} onChange={e=>setScene({...scene,name:e.target.value})}/></label>
-        <label>Duração do alerta <output>{scene.seconds} s</output><input type="range" min="2" max="20" value={scene.seconds} onChange={e=>setScene({...scene,seconds:+e.target.value})}/></label>
-        <button onClick={backup}>Exportar arquivo</button><label>Importar cena<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>16000)throw Error();replace(readScene(await file.text()));}catch{notify('Arquivo inválido. Escolha um JSON exportado pelo Estúdio.');}}}/></label></details>
+      <details open={!l||undefined}><summary>Configuração da cena</summary>
+        <Hint>A configuração da cena vale para todos os alertas e camadas.</Hint>
+        <label>Nome da cena<input maxLength={48} value={scene.name} onChange={e=>updateScene({name:e.target.value})}/></label>
+        <label>Duração do alerta <output>{scene.seconds} s</output><input type="range" min="2" max="20" value={scene.seconds} onChange={e=>updateScene({seconds:+e.target.value})}/></label>
+        <Hint>É o tempo que cada apoio permanece visível antes da saída escolhida.</Hint>
+        <button onClick={backup}>Exportar arquivo</button><label>Importar cena<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>24000)throw Error();replace(readScene(await file.text()));}catch{notify('Arquivo inválido. Escolha um JSON exportado pelo Estúdio.');}}}/></label>
+        <Hint>O arquivo guarda a composição para backup ou para usar em outro navegador.</Hint>
+      </details>
     </aside></div>
     <footer><span>{saved}</span><span role="status">{note}</span>{undo.current&&<button onClick={()=>{const old=undo.current!;undo.current=null;setScene(old);select(old.layers.at(-1)?.id??'');notify('Composição anterior restaurada.');}}>Restaurar composição anterior</button>}</footer>
     <dialog ref={dialog}><h2>Levar a cena ao OBS</h2><p>{busy?'Preparando a fonte…':obs}</p>{output&&<><p>Adicione uma fonte de navegador de 1920 × 1080 e cole o link. Depois de editar a cena, gere um novo link.</p><label>URL da fonte<input readOnly value={output} onFocus={e=>e.target.select()}/></label>
