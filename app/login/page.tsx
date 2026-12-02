@@ -14,8 +14,8 @@ export default function Page() {
       <h1>Controle sua live sem sair da cena.</h1>
       <p>Entre no seu espaço para copiar seus links, testar o overlay e preparar o fluxo de apoio antes de transmitir.</p>
       <div className="auth-mini-console" aria-hidden="true">
-        orbita/login<br />
-        <span>status: aguardando comandante</span>
+        SpaceDonate<br />
+        <span>Acesso ao canal</span>
       </div>
     </section>
 
@@ -78,10 +78,7 @@ export default function Page() {
               <button className="pass-toggle" type="button" data-action="6" aria-label="Mostrar senha">ver</button>
             </div>
           </div>
-          <div className="terms-row">
-            <input type="checkbox" id="terms" />
-            <label htmlFor="terms">Concordo com os <a href="#" data-action="7">Termos de Uso</a> e a <a href="#" data-action="8">Política de Privacidade</a></label>
-          </div>
+          <p className="footer-note">Cadastro para testar o serviço. Pagamentos dependem da ativação do canal.</p>
           <button className="btn-primary" type="submit">Criar conta</button>
         </form>
       </div>

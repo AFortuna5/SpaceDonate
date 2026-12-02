@@ -2619,9 +2619,8 @@ textarea:focus {
     display: none;
   }
 
-  .nav-actions .btn.ghost {
-    display: none;
-  }
+  .home-page .nav-actions { gap: 4px; }
+  .home-page .nav-actions .btn { padding-inline: 9px; }
 
   .signal-note {
     font-size: 0.74rem;
@@ -2853,3 +2852,6 @@ textarea,
 }
 
 html:has(.obs-overlay), body:has(.obs-overlay) { background: transparent; color-scheme: normal; }
+
+#overlayUrl { overflow-wrap: anywhere; }
+.dash-panel, .link-row > div { min-width: 0; }

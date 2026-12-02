@@ -71,12 +71,10 @@
     const creatorName = document.getElementById('reg-user').value.trim()
     const email = document.getElementById('reg-email').value.trim()
     const password = document.getElementById('reg-pass').value
-    const terms = document.getElementById('terms').checked
     const btn = event.target.querySelector('.btn-primary')
 
     if (!creatorName || !email || !password) { showToast('Preencha todos os campos.'); return }
     if (password.length < 8) { showToast('Senha muito curta. Use no mínimo 8 caracteres.'); return }
-    if (!terms) { showToast('Aceite os termos para continuar.'); return }
 
     btn.disabled = true
     btn.textContent = 'Criando conta...'
@@ -102,7 +100,7 @@
   const params = new URLSearchParams(location.search)
   if (params.get('tab') === 'signup') switchTab('register')
   if (params.get('auth') === 'login_required') showToast('Entre para acessar o painel.')
-  if (params.get('oauth_error')) showToast(decodeURIComponent(params.get('oauth_error')))
+  if (params.get('oauth_error')) showToast(params.get('oauth_error'))
 
   fetch('/api/auth/me').then(res => {
     if (res.ok) window.location.href = '/dashboard'
@@ -111,6 +109,4 @@
   for (const el of document.querySelectorAll('[data-action="1"]')) el.addEventListener("click", event => { switchTab('register') });
   for (const el of document.querySelectorAll('[data-action="2"]')) el.addEventListener("click", event => { togglePass('login-pass', el) });
   for (const el of document.querySelectorAll('[data-action="6"]')) el.addEventListener("click", event => { togglePass('reg-pass', el) });
-  for (const el of document.querySelectorAll('[data-action="7"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Termos de uso ainda não publicados.') });
-  for (const el of document.querySelectorAll('[data-action="8"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Política de privacidade ainda não publicada.') });
 })();

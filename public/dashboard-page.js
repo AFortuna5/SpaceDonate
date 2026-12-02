@@ -59,8 +59,6 @@
   async function logout() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' })
-      localStorage.clear()
-      sessionStorage.clear()
       window.location.href = '/login'
     } catch (error) {
       console.error('Erro ao sair:', error)

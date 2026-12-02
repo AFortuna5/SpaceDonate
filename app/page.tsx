@@ -87,8 +87,8 @@ export default function Page() {
           </article>
 
           <article className="constellation-node node-d">
-            <h3>Integrações honestas</h3>
-            <p>O que ainda depende de Pix real, OAuth ou webhook aparece como pendente, nunca como funcionalidade fingida.</p>
+            <h3>Histórico do canal</h3>
+            <p>Consulte os pagamentos confirmados no painel. Testes não entram no total recebido.</p>
           </article>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function Page() {
         <ol className="flight-path">
           <li>
             <h3>Crie seu espaço</h3>
-            <p>Cadastre o canal e receba os links públicos da sua página de donate e do overlay.</p>
+            <p>Cadastre o canal e copie o link público de apoio. Guarde o link privado do overlay para o OBS.</p>
           </li>
           <li>
             <h3>Compartilhe o link</h3>
