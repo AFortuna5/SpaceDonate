@@ -17,7 +17,9 @@
       document.getElementById('createdAt').textContent = new Date(user.createdAt).toLocaleDateString('pt-BR')
     }
 
-    document.getElementById('donateUrl').textContent = location.origin + '/donate'
+    const donate = '/donate?channel=' + encodeURIComponent(user.id)
+    document.getElementById('donateUrl').textContent = location.origin + donate
+    document.querySelectorAll('a[href="/donate"]').forEach(link => { link.href = donate })
     document.getElementById('overlayUrl').textContent = location.origin + '/overlay?test=true'
   }
 

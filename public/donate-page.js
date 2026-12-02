@@ -53,6 +53,7 @@
     event.preventDefault()
     const data = new FormData(form)
     const payload = {
+      channel: form.dataset.channel, mode: form.dataset.mode,
       name: data.get('name').trim(),
       amount: Number(data.get('amount')),
       email: data.get('email').trim(),
@@ -80,7 +81,7 @@
       pixQrCode.src = result.brCodeBase64
       pixDisplay.textContent = result.brCode
       pixCodeVal = result.brCode
-      const realPix = result.provider === 'abacatepay'
+      const realPix = result.mode === 'live'
       pixLabel.textContent = realPix ? 'QR Code Pix gerado' : 'QR Code de demonstração'
       pixNote.textContent = realPix
         ? 'pagamento real via AbacatePay. O alerta aparece após confirmação'

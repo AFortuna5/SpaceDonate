@@ -1,8 +1,11 @@
+import { paymentMode } from "@/lib/payments";
 import Script from "next/script";
 
 export const metadata = { title: "SpaceDonate — Apoie a live" };
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ channel?: string }> }) {
+  const { channel } = await searchParams;
+  const mode = paymentMode(channel ?? null);
   return (
     <div className="donate-page">
   <main className="donate-shell">
@@ -17,7 +20,7 @@ export default function Page() {
           <span className="script-line">sem sair da live.</span>
         </h1>
         <p className="donate-sub">
-          Escolha um valor, deixe seu nome e mande uma mensagem. O fluxo gera um Pix de demonstração hoje; quando a integração real estiver conectada, o mesmo espaço vira seu checkout de apoio.
+          {mode === "live" ? "Escolha o valor e confira o recebedor no aplicativo do seu banco antes de pagar." : "Experimente escolher um valor e enviar uma mensagem. Neste modo n�o h� cobran�a real."}
         </p>
       </div>
 
@@ -43,7 +46,7 @@ export default function Page() {
     <section className="donate-form-panel" aria-label="Formulário de donate">
       <div className="form-title">Novo donate</div>
 
-      <form id="donationForm">
+      <form id="donationForm" data-mode={mode} data-channel={channel ?? ""}>
         <div className="field">
           <span className="field-label">Valor</span>
           <div className="amount-presets" id="presets">

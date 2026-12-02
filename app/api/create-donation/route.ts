@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { openPix, paymentMode } from "@/lib/payments";
+import { limited } from "@/lib/limits";
+import { prisma } from "@/lib/prisma";
 
 function normalizeDonation(body: any) {
   return {
@@ -54,16 +57,28 @@ function buildQrSvg(donation: { name: string }, amount: number) {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body.name !== "string" || typeof body.amount !== "number") {
+      return NextResponse.json({ error: "Informe nome e valor." }, { status: 400 });
+    }
     const donation = normalizeDonation(body);
 
-    if (!donation.name || !Number.isFinite(donation.amount) || donation.amount < 1) {
+    if (!donation.name || !Number.isFinite(donation.amount) || donation.amount < 1 || donation.amount > 10000 || body.amount !== donation.amount) {
       return NextResponse.json(
-        { error: "Informe nome e valor mínimo de R$1,00." },
+        { error: "Informe nome e valor entre R$ 1 e R$ 10.000, com no máximo duas casas decimais." },
         { status: 400 }
       );
     }
 
+    const mode = paymentMode(body.channel);
+    if ((body.mode ?? "demo") !== mode) return NextResponse.json({ error: "O modo de pagamento mudou. Recarregue a página." }, { status: 409 });
+    if (mode !== "demo") {
+      const denied = await limited(req, "pix", 8);
+      if (denied) return denied;
+      const owner = await prisma.user.findUnique({ where: { id: body.channel }, select: { id: true } });
+      if (!owner) return NextResponse.json({ error: "Canal não encontrado." }, { status: 404 });
+      return NextResponse.json(await openPix(owner.id, mode, toCents(donation.amount), donation.name, donation.message), { status: 201 });
+    }
     const id = `placeholder-${Date.now()}`;
     const amount = toCents(donation.amount);
     const brCode = [
