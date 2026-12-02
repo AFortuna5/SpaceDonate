@@ -1,37 +1,10 @@
-# Configuração de Variáveis de Ambiente no Vercel
+# Ativação de produção
 
-Para que o OAuth do YouTube e Twitch funcione no Vercel, é necessário adicionar as seguintes variáveis de ambiente no dashboard do Vercel:
-
-## Variáveis Necessárias
-
-### YouTube OAuth
-- `YOUTUBE_CLIENT_ID`: Seu Client ID do Google OAuth
-- `YOUTUBE_CLIENT_SECRET`: Seu Client Secret do Google OAuth  
-- `YOUTUBE_REDIRECT_URI`: `https://space-donate.vercel.app/auth/youtube/callback`
-
-### Twitch OAuth
-- `TWITCH_CLIENT_ID`: Seu Client ID do Twitch
-- `TWITCH_CLIENT_SECRET`: Seu Client Secret do Twitch
-- `TWITCH_REDIRECT_URI`: `https://space-donate.vercel.app/auth/twitch/callback`
-
-### Banco de Dados
-- `DATABASE_URL`: URL de conexão PostgreSQL (Neon/Railway/etc)
-
-### Aplicação
-- `JWT_SECRET`: Chave secreta para assinar JWTs
-- `NEXT_PUBLIC_API_URL`: `https://space-donate.vercel.app`
-- `PUBLIC_BASE_URL`: `https://space-donate.vercel.app`
-
-### AbakatePay (Opcional)
-- `ABACATEPAY_API_KEY`: Sua chave de API
-- `ABACATEPAY_WEBHOOK_SECRET`: Secret do webhook
-
-## Como Adicionar no Vercel
-
-1. Acesse https://vercel.com/afortuna5/space-donate/settings/environment-variables
-2. Clique em "Add New"
-3. Cole cada variável com seu valor
-4. Selecione os ambientes (Production, Preview, Development)
-5. Salve e faça um novo deployment
-
-As variáveis de ambiente serão carregadas automaticamente em produção.
+1. Faça backup e confira o histórico com `npx prisma migrate status` no banco correto. Teste em staging antes da produção. Se houver drift, baseline ausente ou migration antiga pendente, interrompa e reconcilie o histórico; **não use reset nem db push**. A nova migration adiciona colunas e tabelas, sem converter os valores históricos ambíguos de `Donation.amount`.
+2. Com aprovação do responsável, aplique `npx prisma migrate deploy` no banco de produção. Só depois configure `LEDGER_ENABLED=true` e publique de novo. Sem a flag, o site continua em demonstração; o limitador de acesso é por instância. Com a flag, o limitador usa PostgreSQL, inclusive entre instâncias.
+3. Confirme `DATABASE_URL`, `PUBLIC_BASE_URL` (origem HTTPS canônica) e `JWT_SECRET` (aleatório, 32 bytes ou mais). A rotação do segredo encerra sessões e invalida links de overlay. O link privado do OBS expira em 90 dias; copie um novo pelo painel. Nunca compartilhe esse link no chat.
+4. Configure primeiro um ambiente **separado** para sandbox: `PIX_MODE=sandbox`, `PIX_CREATOR_ID` igual ao ID do criador recebedor e `ABACATEPAY_API_KEY` de teste. Registre webhook v2 em `/api/abacatepay/webhook` para `transparent.completed`, `transparent.refunded` e `transparent.lost`. Configure `ABACATEPAY_WEBHOOK_SECRET` conforme o secret cadastrado e `ABACATEPAY_WEBHOOK_HMAC_KEY` conforme a chave de assinatura publicada pelo provedor. Teste criação, confirmação, reentrega e alerta usando a conta de teste. Confira [checkout Pix](https://docs.abacatepay.com/pages/transparents/create) e [segurança dos webhooks](https://docs.abacatepay.com/pages/notificacoes/seguranca).
+5. Só após confirmar recebedor, consentimentos, termos, taxas e política de reembolso, configure o ambiente de produção com sua chave live, webhook correto e `PIX_MODE=live`. Não misture eventos de sandbox e produção. Uma chave liquida para **um** recebedor; os demais canais permanecem em demo. Não há split nem saque administrativo. Para marketplace é necessária uma decisão explícita de custódia/repasses e autorização do provedor. Em caso de timeout na criação de cobrança, consulte o provedor por externalId antes de repetir pagamentos.
+6. OAuth: cadastre os callbacks HTTPS exatos `/api/auth/youtube/callback` (Google) e `/api/auth/twitch/callback` (Twitch). Configure os pares `YOUTUBE_CLIENT_ID/SECRET` e `TWITCH_CLIENT_ID/SECRET`. Primeiro entre com senha e vincule no painel. O login posterior usa a identidade do provedor, não uma comparação de e-mails. Não são armazenados tokens de acesso externos.
+7. E-mail: autentique um domínio remetente no Resend, configure `RESEND_API_KEY` e `EMAIL_FROM`. Valide entrega, redefinição e confirmação. O link expira em 15 minutos. Verificar e-mail não substitui validação financeira de identidade.
+8. Verifique `/`, `/login`, `/donate`, `/overlay?test=true` e o painel autenticado. Teste um canal isolado antes de divulgar. Configure monitoramento de falhas de entrega, retenção de dados e atendimento. O deploy não roda migrations nem cadastra webhooks automaticamente. Nunca envie chaves em commits ou no chat.
