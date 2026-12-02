@@ -53,11 +53,13 @@ export function Canvas({scene,event,selected,onPick,onMove,onEnd,backdrop=false,
       const movement=l.kind==='alert'&&event?`${leaving?`exit-${l.exit}`:`enter-${l.entrance}`}`:'';
       return l.display && (l.kind!=='alert'||event) && <g key={l.id+(l.kind==='alert'?`-e${eventKey}`:'')} transform={`translate(${l.x} ${l.y})`} style={{color:l.color,cursor:onPick?'grab':undefined}} onPointerDown={e=>onPick?.(l.id,e)}>
         <g transform={`rotate(${l.rotation} ${centerX} ${centerY})`}>
-          <g transform={`scale(${l.scale})`} className={`${movement} fx-${l.effect}`}>
-            {onPick&&<rect width={w} height={h} fill="transparent"/>}
-            {l.effect!=='nenhum'&&l.effect!=='pulso'&&l.effect!=='glitch'&&<g pointerEvents="none"><EffectArt l={l} w={w} h={h}/></g>}
-            <g opacity={l.opacity/100} pointerEvents="none"><Artwork l={l} event={event}/></g>
-            {selected===l.id&&<rect x="-2" y="-2" width={w+4} height={h+4} stroke="#fff" strokeWidth="1" strokeDasharray="4 5" fill="none" pointerEvents="none"/>}
+          <g className={`${movement} fx-${l.effect}`}>
+            <g transform={`scale(${l.scale})`}>
+              {onPick&&<rect width={w} height={h} fill="transparent"/>}
+              {l.effect!=='nenhum'&&l.effect!=='pulso'&&l.effect!=='glitch'&&<g pointerEvents="none"><EffectArt l={l} w={w} h={h}/></g>}
+              <g opacity={l.opacity/100} pointerEvents="none"><Artwork l={l} event={event}/></g>
+              {selected===l.id&&<rect x="-2" y="-2" width={w+4} height={h+4} stroke="#fff" strokeWidth="1" strokeDasharray="4 5" fill="none" pointerEvents="none"/>}
+            </g>
           </g>
         </g>
       </g>;

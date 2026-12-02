@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode } from 'react';
 import { Canvas, Mark } from './Canvas';
-import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example, publicImage, typefaces, fontSpec, effects, effectInfo, entrances, entranceInfo, exits, exitInfo } from '@/lib/scene';
-import type { Layer, Scene, Kind, Form, Effect, Entrance, Exit, TypefaceId } from '@/lib/scene';
+import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example, publicImage, typefaces, fontSpec, effects, effectInfo, entrances, entranceInfo, exits, exitInfo, sounds, soundInfo, voiceModes, voiceInfo, musicModes, musicInfo } from '@/lib/scene';
+import type { Layer, Scene, Kind, Form, Effect, Entrance, Exit, TypefaceId, SoundName, VoiceMode, MusicMode } from '@/lib/scene';
+import { playAlertSound, speakSupport, startMusic } from '@/lib/scene-audio';
 import './studio.css';
 
 const storage='spacedonate:scene:v1';
@@ -12,10 +13,12 @@ function Hint({children}:{children:ReactNode}) { return <p className="hint">{chi
 export default function Studio() {
   const [scene,setScene]=useState<Scene>(presets[0]), [sel,select]=useState('layer-2');
   const [hydrated,ready]=useState(false), [note,notify]=useState(''),[saved,saveStatus]=useState('');
-  const [replaying,replay]=useState(false), [hiddenAlert,hideAlert]=useState(false);
+  const [replaying,replay]=useState(false), [hiddenAlert,hideAlert]=useState(false), [leavingAlert,setLeavingAlert]=useState(false);
   const [addKind,chooseKind]=useState<Kind>('alert');
   const [obs,setObs]=useState(''),[output,setOutput]=useState(''),[busy,loading]=useState(false);
-  const undo=useRef<Scene|null>(null), timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const [musicPlaying,setMusicPlaying]=useState(false);
+  const stopMusic=useRef<(()=>void)|null>(null);
+  const undo=useRef<Scene|null>(null), timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined), exitTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const drag=useRef<{id:string;x:number;y:number}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const l=scene.layers.find(item=>item.id===sel);
@@ -23,7 +26,7 @@ export default function Studio() {
   useEffect(()=>{
     try{const draft=localStorage.getItem(storage);if(draft){const s=readScene(draft);setScene(s);select(s.layers.at(-1)?.id??'');}}
     catch{notify('O rascunho não pôde ser aberto. Escolha um modelo para continuar.');}
-    ready(true);return()=>clearTimeout(timer.current);
+    ready(true);return()=>{clearTimeout(timer.current);clearTimeout(exitTimer.current);stopMusic.current?.();};
   },[]);
   useEffect(()=>{if(hydrated)try{localStorage.setItem(storage,JSON.stringify(scene));saveStatus('Rascunho salvo neste navegador');}catch{saveStatus('Armazenamento indisponível. Exporte o arquivo da cena.');}},[scene,hydrated]);
 
@@ -41,7 +44,7 @@ export default function Studio() {
   function pick(id:string,e:PointerEvent<SVGGElement>){const svg=e.currentTarget.ownerSVGElement!,p=coords(svg,e),item=scene.layers.find(a=>a.id===id)!;
     select(id);drag.current={id,x:p.x-item.x,y:p.y-item.y};svg.setPointerCapture(e.pointerId);}
   function move(e:PointerEvent<SVGSVGElement>){if(!drag.current)return;const p=coords(e.currentTarget,e);update(drag.current.id,{x:p.x-drag.current.x,y:p.y-drag.current.y});}
-  function test(){clearTimeout(timer.current);hideAlert(false);replay(true);timer.current=setTimeout(()=>{hideAlert(true);replay(false);},scene.seconds*1000);}
+  function test(){clearTimeout(timer.current);clearTimeout(exitTimer.current);hideAlert(false);setLeavingAlert(false);replay(true);playAlertSound(scene);speakSupport(scene,example);timer.current=setTimeout(()=>{setLeavingAlert(true);const animatedExit=scene.layers.some(a=>a.kind==='alert'&&a.display&&a.exit!=='nenhuma');exitTimer.current=setTimeout(()=>{hideAlert(true);setLeavingAlert(false);replay(false);},animatedExit?240:0);},scene.seconds*1000);}
   async function exportObs(){
     loading(true);setOutput('');setObs('');dialog.current?.showModal();
     const fragment=new URLSearchParams({s:encodeScene(scene)});
@@ -54,6 +57,8 @@ export default function Studio() {
     }catch{fragment.set('demo','1');setObs('Não foi possível conectar o canal. Este link mostra um alerta de demonstração.');}
     setOutput(location.origin+'/cena#'+fragment.toString());loading(false);
   }
+  function applyAudioUrl(field:'soundUrl'|'musicUrl',value:string){const src=value.trim();if(src&&!publicImage(src)){notify('Use um endereço HTTPS público de áudio, sem senha.');return;}updateScene({[field]:src} as Partial<Scene>);notify('Áudio vinculado. Teste antes de exportar.');}
+  function toggleMusicPreview(){if(musicPlaying){stopMusic.current?.();stopMusic.current=null;setMusicPlaying(false);return;}stopMusic.current=startMusic(scene);setMusicPlaying(true);}
   function backup(){const url=URL.createObjectURL(new Blob([JSON.stringify(scene)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='spacedonate-cena.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
   return <main className="studio"><header className="studioNav"><a className="brand" href="/"><span className="brand-mark" aria-hidden="true"/>SpaceDonate</a><a href="/dashboard">Meu painel</a></header>
@@ -62,7 +67,7 @@ export default function Studio() {
       {i<3?<svg viewBox="0 0 84 84" aria-hidden="true"><Mark form={forms[i]}/></svg>:<span aria-hidden="true">＋</span>}{p.name}</button>)}</nav>
     <div className="studioGrid"><section className="bench" aria-label="Composição">
       <div className="monitorTop"><strong>{scene.name||'Sem nome'}</strong><span>16:9</span></div>
-      <div className="monitor"><Canvas scene={scene} event={hiddenAlert?null:example} selected={replaying?undefined:sel} backdrop onPick={pick} onMove={move} onEnd={()=>{drag.current=null;}}/></div>
+      <div className="monitor"><Canvas scene={scene} event={hiddenAlert?null:example} selected={replaying?undefined:sel} backdrop eventKey={replaying?1:0} leaving={leavingAlert} onPick={pick} onMove={move} onEnd={()=>{drag.current=null;}}/></div>
       <div className="monitorBottom"><span>Paisagem só na prévia</span><button disabled={replaying||!scene.layers.some(a=>a.kind==='alert'&&a.display)} onClick={test}>{replaying?'Exibindo alerta…':'Testar alerta'}</button></div>
       <div className="rackHead"><h2>Camadas</h2><span>Da frente para o fundo</span></div>
       <div className="layerList">{scene.layers.slice().reverse().map(a=><button key={a.id} aria-pressed={a.id===sel} onClick={()=>{select(a.id);hideAlert(false);}}><span>{labels[a.kind]}</span><small>{a.display?(a.text||a.form):'Oculta'}</small></button>)}
@@ -125,9 +130,33 @@ export default function Studio() {
         <button onClick={backup}>Exportar arquivo</button><label>Importar cena<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>24000)throw Error();replace(readScene(await file.text()));}catch{notify('Arquivo inválido. Escolha um JSON exportado pelo Estúdio.');}}}/></label>
         <Hint>O arquivo guarda a composição para backup ou para usar em outro navegador.</Hint>
       </details>
+      <details open><summary>Som do alerta</summary>
+        <Hint>É o efeito sonoro disparado quando um apoio entra. Ele não depende de arquivo externo, exceto no modo por link.</Hint>
+        <label>Tipo de som<select value={scene.sound} onChange={e=>updateScene({sound:e.target.value as SoundName})}>{sounds.map(sound=><option key={sound} value={sound}>{soundInfo[sound].name}</option>)}</select></label>
+        <Hint>{soundInfo[scene.sound].note}.</Hint>
+        {scene.sound==='personalizado'&&<form onSubmit={e=>{e.preventDefault();applyAudioUrl('soundUrl',String(new FormData(e.currentTarget).get('src')||''));}}><label>Endereço do som<input type="url" name="src" placeholder="https://…" defaultValue={scene.soundUrl} maxLength={720}/></label><Hint>Use um arquivo curto em MP3, OGG ou WAV, publicado em HTTPS. Deixe vazio e aplique para remover.</Hint><button>Aplicar som</button></form>}
+        <label>Volume do som <output>{scene.soundVolume}%</output><input type="range" min="0" max="100" value={scene.soundVolume} onChange={e=>updateScene({soundVolume:+e.target.value})}/></label>
+        <Hint>Controla somente o efeito do alerta. A música e a voz têm volumes separados.</Hint>
+        <button onClick={()=>playAlertSound(scene)} disabled={scene.sound==='nenhum'}>Testar som</button>
+      </details>
+      <details open><summary>Leitura por voz</summary>
+        <Hint>Usa as vozes instaladas no navegador ou no OBS para ler o apoio em português.</Hint>
+        <label>Leitura<select value={scene.voice} onChange={e=>updateScene({voice:e.target.value as VoiceMode})}>{voiceModes.map(mode=><option key={mode} value={mode}>{voiceInfo[mode].name}</option>)}</select></label>
+        <Hint>{voiceInfo[scene.voice].note}. A disponibilidade da voz depende do sistema onde o OBS estiver rodando.</Hint>
+        <label>Volume da voz <output>{scene.voiceVolume}%</output><input type="range" min="0" max="100" value={scene.voiceVolume} onChange={e=>updateScene({voiceVolume:+e.target.value})}/></label>
+        <button onClick={()=>speakSupport(scene,example)} disabled={scene.voice==='desligada'}>Testar voz</button>
+      </details>
+      <details open><summary>Música de fundo</summary>
+        <Hint>A música fica em loop enquanto a fonte do OBS está aberta. Use volume baixo para não competir com a live.</Hint>
+        <label>Música<select value={scene.music} onChange={e=>updateScene({music:e.target.value as MusicMode})}>{musicModes.map(mode=><option key={mode} value={mode}>{musicInfo[mode].name}</option>)}</select></label>
+        <Hint>{musicInfo[scene.music].note}. Para música por link, use somente áudio que você tem direito de transmitir.</Hint>
+        {scene.music==='personalizada'&&<form onSubmit={e=>{e.preventDefault();applyAudioUrl('musicUrl',String(new FormData(e.currentTarget).get('src')||''));}}><label>Endereço da música<input type="url" name="src" placeholder="https://…" defaultValue={scene.musicUrl} maxLength={720}/></label><Hint>O arquivo precisa ser público em HTTPS. O carregamento depende do servidor onde ele está hospedado.</Hint><button>Aplicar música</button></form>}
+        <label>Volume da música <output>{scene.musicVolume}%</output><input type="range" min="0" max="100" value={scene.musicVolume} onChange={e=>updateScene({musicVolume:+e.target.value})}/></label>
+        <button onClick={toggleMusicPreview} disabled={scene.music==='nenhuma'}>{musicPlaying?'Parar teste de música':'Testar música'}</button>
+      </details>
     </aside></div>
     <footer><span>{saved}</span><span role="status">{note}</span>{undo.current&&<button onClick={()=>{const old=undo.current!;undo.current=null;setScene(old);select(old.layers.at(-1)?.id??'');notify('Composição anterior restaurada.');}}>Restaurar composição anterior</button>}</footer>
-    <dialog ref={dialog}><h2>Levar a cena ao OBS</h2><p>{busy?'Preparando a fonte…':obs}</p>{output&&<><p>Adicione uma fonte de navegador de 1920 × 1080 e cole o link. Depois de editar a cena, gere um novo link.</p><label>URL da fonte<input readOnly value={output} onFocus={e=>e.target.select()}/></label>
+    <dialog ref={dialog}><h2>Levar a cena ao OBS</h2><p>{busy?'Preparando a fonte…':obs}</p>{output&&<><p>Adicione uma fonte de navegador de 1920 × 1080 e cole o link. Depois de editar a cena, gere um novo link. Para controlar o volume no OBS, ative a opção de áudio da fonte de navegador.</p><label>URL da fonte<input readOnly value={output} onFocus={e=>e.target.select()}/></label>
       <div className="tools"><button className="send" onClick={async()=>{try{await navigator.clipboard.writeText(output);setObs('Link copiado. Cole na fonte de navegador do OBS.');}catch{setObs('Selecione o endereço e copie manualmente.');}}}>Copiar link</button><a href={output} target="_blank" rel="noreferrer">Abrir fonte</a></div></>}
       <button onClick={()=>dialog.current?.close()}>Voltar ao estúdio</button></dialog>
   </main>;

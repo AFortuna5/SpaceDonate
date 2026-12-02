@@ -43,7 +43,7 @@ export const exitInfo: Record<Exit,{name:string;note:string}> = {
   nenhuma: { name:'Saída imediata', note:'o alerta desaparece ao fim da duração' },
 };
 
-export const sounds = ['nenhum','orbital','radar','sino','meteorito','console'] as const;
+export const sounds = ['nenhum','orbital','radar','sino','meteorito','console','personalizado'] as const;
 export type SoundName = typeof sounds[number];
 export const soundInfo: Record<SoundName,{name:string;note:string}> = {
   nenhum: { name:'Nenhum som', note:'o alerta fica silencioso' },
@@ -52,6 +52,7 @@ export const soundInfo: Record<SoundName,{name:string;note:string}> = {
   sino: { name:'Sino espacial', note:'uma ressonância suave com harmônicos' },
   meteorito: { name:'Meteorito', note:'um varrido descendente, como algo cruzando a atmosfera' },
   console: { name:'Console', note:'bleeps digitais curtos, com cara de equipamento' },
+  personalizado: { name:'Som por link', note:'toca um arquivo de áudio HTTPS público quando o alerta entra' },
 };
 export const voiceModes = ['desligada','mensagem','resumo'] as const;
 export type VoiceMode = typeof voiceModes[number];

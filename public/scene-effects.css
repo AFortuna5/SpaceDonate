@@ -27,7 +27,7 @@
 .fx-comet { animation: fx-comet 3.8s linear infinite; }
 @keyframes fx-comet { 0% { opacity: 0; transform: translateX(-72px); } 16% { opacity: .9; } 42%,100% { opacity: 0; transform: translateX(360px); } }
 .fx-scan-bar { animation: fx-scan-move 3.4s linear infinite; }
-@keyframes fx-scan-move { from { transform: translateY(0); } to { transform: translateY(84px); } }
+@keyframes fx-scan-move { from { transform: translateY(0); } to { transform: translateY(140px); } }
 .fx-glitch { animation: fx-glitch 2.2s steps(1,end) infinite; }
 @keyframes fx-glitch {
   0%, 88%, 100% { transform: translate(0,0); opacity: 1; }
