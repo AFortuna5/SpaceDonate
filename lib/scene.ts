@@ -74,13 +74,13 @@ export type Layer = {
   id: string; kind: Kind; form: Form; text: string; src?: string;
   x: number; y: number; scale: number; rotation: number;
   color: string; ink: string; panel: string; opacity: number;
-  display: boolean; typeface: TypefaceId; textScale: number; glow: number;
+  display: boolean; typeface: TypefaceId; textScale: number; glow: number; outline: number; panelOpacity: number; motionMs: number;
   effect: Effect; entrance: Entrance; exit: Exit; font?: 'display' | 'body';
 };
 export type Scene = {
   version: 1; name: string; seconds: number; layers: Layer[];
   sound: SoundName; soundUrl: string; soundVolume: number;
-  voice: VoiceMode; voiceVolume: number;
+  voice: VoiceMode; voiceVolume: number; voiceRate: number; voicePitch: number;
   music: MusicMode; musicUrl: string; musicVolume: number;
 };
 export const sizes: Record<Kind, [number,number]> = { alert: [352,84], title:[290,42], camera:[222,125], seal:[86,86], image:[224,126] };
@@ -94,11 +94,11 @@ export function contain(l: Layer): Layer {
 }
 export function layer(kind: Kind, id: string, form: Form = 'anel'): Layer {
   const text = {alert:'Valeu pelo apoio!',title:'Meu canal',camera:'',seal:'',image:''}[kind];
-  return { id, kind, form, text, x:48,y:48,scale:1,rotation:0,color:'#C4B5FD',ink:'#F2EDFF',panel:'#191223',opacity:100,display:true,typeface:'michroma',textScale:100,glow:0,effect:'nenhum',entrance:'subir',exit:'desvanecer' };
+  return { id, kind, form, text, x:48,y:48,scale:1,rotation:0,color:'#C4B5FD',ink:'#F2EDFF',panel:'#191223',opacity:100,display:true,typeface:'michroma',textScale:100,glow:0,outline:0,panelOpacity:88,motionMs:280,effect:'nenhum',entrance:'subir',exit:'desvanecer' };
 }
 const audioDefaults = {
   sound: 'nenhum' as SoundName, soundUrl: '', soundVolume: 70,
-  voice: 'desligada' as VoiceMode, voiceVolume: 80,
+  voice: 'desligada' as VoiceMode, voiceVolume: 80, voiceRate: 100, voicePitch: 100,
   music: 'nenhuma' as MusicMode, musicUrl: '', musicVolume: 35,
 };
 function preset(name:string, form:Form, entries: [Kind,Partial<Layer>][]):Scene {
@@ -123,7 +123,7 @@ function normalizeLayer(input:any):Layer {
   const l = merged as Layer;
   if(!/^[a-z0-9-]{1,40}$/i.test(l.id) || typeof l.text!=='string' || l.text.length>64 || !hex(l.color) || !hex(l.ink) || !hex(l.panel) ||
     !bounded(l.x,0,960) || !bounded(l.y,0,540) || !bounded(l.scale,.35,2) || !bounded(l.rotation,-180,180) || !bounded(l.opacity,0,100) ||
-    !bounded(l.textScale,50,160) || !bounded(l.glow,0,100) || typeof l.display!=='boolean' ||
+    !bounded(l.textScale,50,160) || !bounded(l.glow,0,100) || !bounded(l.outline,0,100) || !bounded(l.panelOpacity,0,100) || !bounded(l.motionMs,150,800) || typeof l.display!=='boolean' ||
     !oneOf(l.typeface,typefaces.map(f=>f.id)) || !oneOf(l.effect,effects) || !oneOf(l.entrance,entrances) || !oneOf(l.exit,exits)) throw Error('Camada inválida.');
   if(l.src!==undefined && (typeof l.src!=='string'||(l.src!==''&&!publicImage(l.src)))) throw Error('Endereço de imagem inválido.');
   return contain(l);
@@ -140,10 +140,10 @@ export function readScene(text:string):Scene {
   });
   const merged={...audioDefaults,...s,layers};
   if(!oneOf(merged.sound,sounds) || !oneOf(merged.voice,voiceModes) || !oneOf(merged.music,musicModes) ||
-    !bounded(merged.soundVolume,0,100) || !bounded(merged.voiceVolume,0,100) || !bounded(merged.musicVolume,0,100) ||
+    !bounded(merged.soundVolume,0,100) || !bounded(merged.voiceVolume,0,100) || !bounded(merged.voiceRate,50,200) || !bounded(merged.voicePitch,0,200) || !bounded(merged.musicVolume,0,100) ||
     typeof merged.soundUrl!=='string' || typeof merged.musicUrl!=='string' ||
     (merged.soundUrl!==''&&!publicImage(merged.soundUrl)) || (merged.musicUrl!==''&&!publicImage(merged.musicUrl))) throw Error('Cena inválida.');
-  return {version:1,name:s.name,seconds:s.seconds,layers,sound:merged.sound,soundUrl:merged.soundUrl,soundVolume:merged.soundVolume,voice:merged.voice,voiceVolume:merged.voiceVolume,music:merged.music,musicUrl:merged.musicUrl,musicVolume:merged.musicVolume};
+  return {version:1,name:s.name,seconds:s.seconds,layers,sound:merged.sound,soundUrl:merged.soundUrl,soundVolume:merged.soundVolume,voice:merged.voice,voiceVolume:merged.voiceVolume,voiceRate:merged.voiceRate,voicePitch:merged.voicePitch,music:merged.music,musicUrl:merged.musicUrl,musicVolume:merged.musicVolume};
 }
 export function encodeScene(s:Scene) {
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

@@ -1,6 +1,6 @@
 'use client';
 import { useId } from 'react';
-import type { PointerEvent } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { fontSpec, type Form, type Layer, type Scene, type Support, sizes } from '@/lib/scene';
 
 export function Mark({form}: {form:Form}) {
@@ -17,13 +17,13 @@ function Artwork({l, event}:{l:Layer;event:Support|null}) {
   if(l.kind==='image') return l.src?<image href={l.src} width="224" height="126" preserveAspectRatio="xMidYMid meet"/>:null;
   if(l.kind==='seal') return <Mark form={l.form}/>;
   if(l.kind==='camera') return <g fill="none" stroke="currentColor"><rect x="1" y="1" width="220" height="123" strokeOpacity=".5"/><path d="M1 24V1h42m177 100v22h-42" strokeWidth="3"/><path d="M180 1h40v6h-46Z" fill="currentColor"/></g>;
-  if(l.kind==='title') return <svg width="290" height="42" overflow="visible"><path d="M0 37h38" stroke="currentColor" strokeWidth="2"/><text x="1" y="27" fill={l.ink} fontFamily={family} fontSize={titleSize} style={{filter:l.glow?`drop-shadow(0 0 ${l.glow/9}px ${l.color})`:undefined}}>{l.text}</text></svg>;
+  if(l.kind==='title') return <svg width="290" height="42" overflow="visible"><path d="M0 37h38" stroke="currentColor" strokeWidth="2"/><text x="1" y="27" fill={l.ink} fontFamily={family} fontSize={titleSize} stroke={l.outline?`rgba(5,2,8,${l.outline/100})`:undefined} strokeWidth={l.outline?2.4:0} paintOrder="stroke" style={{filter:l.glow?`drop-shadow(0 0 ${l.glow/9}px ${l.color})`:undefined}}>{l.text}</text></svg>;
   if(!event) return null;
   return <svg width="352" height="84">
-    {l.form==='anel'?<path d="M42 2H350v80H42a40 40 0 1 1 0-80Z" fill={l.panel}/>:l.form==='pulso'?<path d="M0 0h352v78l-16 6H0Z" fill={l.panel}/>:<path d="M22 0h330v84H0V22Z" fill={l.panel}/>}
+    {l.form==='anel'?<path d="M42 2H350v80H42a40 40 0 1 1 0-80Z" fill={l.panel} fillOpacity={l.panelOpacity/100}/>:l.form==='pulso'?<path d="M0 0h352v78l-16 6H0Z" fill={l.panel} fillOpacity={l.panelOpacity/100}/>:<path d="M22 0h330v84H0V22Z" fill={l.panel} fillOpacity={l.panelOpacity/100}/>}
     <path d={l.form==='pulso'?'M0 3h352':'M89 79h227l26-7'} fill="none" stroke="currentColor" strokeWidth="2"/>
     <g transform="translate(5 5) scale(.86)"><Mark form={l.form}/></g>
-    <foreignObject x="86" y="6" width="255" height="71"><div style={{fontFamily:'var(--body)',lineHeight:1.15,color:l.ink,overflow:'hidden',filter:l.glow?`drop-shadow(0 0 ${l.glow/12}px ${l.color})`:undefined}}>
+    <foreignObject x="86" y="6" width="255" height="71"><div style={{fontFamily:'var(--body)',lineHeight:1.15,color:l.ink,overflow:'hidden',textShadow:l.outline?`0 0 2px rgba(5,2,8,${l.outline/100}),1px 0 0 rgba(5,2,8,${l.outline/100}),-1px 0 0 rgba(5,2,8,${l.outline/100}),0 1px 0 rgba(5,2,8,${l.outline/100}),0 -1px 0 rgba(5,2,8,${l.outline/100})`:undefined,filter:l.glow?`drop-shadow(0 0 ${l.glow/12}px ${l.color})`:undefined}}>
       <div style={{fontSize:12,color:l.color,whiteSpace:'nowrap',textOverflow:'ellipsis',overflow:'hidden'}}>{l.text}</div>
       <div style={{fontFamily:family,fontSize:alertTitle,display:'flex',gap:8,alignItems:'baseline',margin:'4px 0'}}>
         <span style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{event.name}</span><span style={{whiteSpace:'nowrap',fontFamily:'var(--body)'}}>{(event.amount/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</span>
@@ -53,7 +53,7 @@ export function Canvas({scene,event,selected,onPick,onMove,onEnd,backdrop=false,
       const movement=l.kind==='alert'&&event?`${leaving?`exit-${l.exit}`:`enter-${l.entrance}`}`:'';
       return l.display && (l.kind!=='alert'||event) && <g key={l.id+(l.kind==='alert'?`-e${eventKey}`:'')} transform={`translate(${l.x} ${l.y})`} style={{color:l.color,cursor:onPick?'grab':undefined}} onPointerDown={e=>onPick?.(l.id,e)}>
         <g transform={`rotate(${l.rotation} ${centerX} ${centerY})`}>
-          <g className={`${movement} fx-${l.effect}`}>
+          <g className={`${movement} fx-${l.effect}`} style={l.kind==='alert'?({'--motion-ms':`${l.motionMs}ms`} as CSSProperties):undefined}>
             <g transform={`scale(${l.scale})`}>
               {onPick&&<rect width={w} height={h} fill="transparent"/>}
               {l.effect!=='nenhum'&&l.effect!=='pulso'&&l.effect!=='glitch'&&<g pointerEvents="none"><EffectArt l={l} w={w} h={h}/></g>}

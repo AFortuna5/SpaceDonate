@@ -64,7 +64,8 @@ export function speakSupport(scene: Scene, event: Support) {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'pt-BR';
   utterance.volume = Math.max(0, Math.min(1, scene.voiceVolume / 100));
-  utterance.rate = 1.04;
+  utterance.rate = Math.max(.5, Math.min(2, scene.voiceRate / 100));
+  utterance.pitch = Math.max(0, Math.min(2, scene.voicePitch / 100));
   const voice = speechSynthesis.getVoices().find(item => item.lang.toLowerCase().startsWith('pt'));
   if(voice) utterance.voice = voice;
   speechSynthesis.cancel();

@@ -1,11 +1,11 @@
 .enter-subir,.enter-lateral,.enter-expandir,.enter-eclipse,.exit-desvanecer,.exit-subir,.exit-lateral {
   transform-box: fill-box;
   transform-origin: center;
-  animation-duration: 280ms;
+  animation-duration: var(--motion-ms, 280ms);
   animation-fill-mode: both;
   animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
-.exit-desvanecer,.exit-subir,.exit-lateral { animation-duration: 220ms; }
+.exit-desvanecer,.exit-subir,.exit-lateral { animation-duration: min(var(--motion-ms, 280ms), 320ms); }
 .enter-subir { animation-name: enter-subir; }
 .enter-lateral { animation-name: enter-lateral; }
 .enter-expandir { animation-name: enter-expandir; }
@@ -36,7 +36,7 @@
   93% { transform: translate(1px,0); opacity: .9; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .enter-subir,.enter-lateral,.enter-expandir,.enter-eclipse { animation-name: enter-fade-reduced; animation-duration: 180ms; }
+  .enter-subir,.enter-lateral,.enter-expandir,.enter-eclipse { animation-name: enter-fade-reduced; animation-duration: 180ms !important; }
   .exit-subir,.exit-lateral { animation-name: exit-fade; }
   .fx-pulso,.fx-orbit-ring,.fx-comet,.fx-scan-bar,.fx-glitch { animation: none; }
   .fx-comet,.fx-scan-bar { opacity: 0; }

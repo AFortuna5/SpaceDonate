@@ -8,6 +8,13 @@ import { playAlertSound, speakSupport, startMusic } from '@/lib/scene-audio';
 import './studio.css';
 
 const storage='spacedonate:scene:v1';
+const palettes=[
+  {name:'Lilás orbital',color:'#C4B5FD',ink:'#F2EDFF',panel:'#191223'},
+  {name:'Menta lunar',color:'#AAE2CF',ink:'#F2FFF9',panel:'#112323'},
+  {name:'Eclipse rosa',color:'#E8A8C8',ink:'#FFF3FA',panel:'#281728'},
+  {name:'Âmbar solar',color:'#FFC857',ink:'#FFF9EA',panel:'#2B2110'},
+  {name:'Ionosfera',color:'#8CD7FF',ink:'#F0FAFF',panel:'#102231'},
+];
 function Hint({children}:{children:ReactNode}) { return <p className="hint">{children}</p>; }
 
 export default function Studio() {
@@ -89,19 +96,24 @@ export default function Studio() {
           {(l.kind==='alert'||l.kind==='title')&&<>
             <label>Fonte<select value={l.typeface} onChange={e=>update(sel,{typeface:e.target.value as TypefaceId})}>{typefaces.map(font=><option key={font.id} value={font.id}>{font.name}</option>)}</select></label>
             <Hint>{fontSpec(l.typeface).note}.</Hint>
-            <label>Escala do texto <output>{l.textScale}%</output><input type="range" min="50" max="160" value={l.textScale} onChange={e=>update(sel,{textScale:+e.target.value})}/></label>
+            <label>Escala do texto <span className="output">{l.textScale}%</span><input type="range" min="50" max="160" value={l.textScale} onChange={e=>update(sel,{textScale:+e.target.value})}/></label>
             <Hint>Aumenta ou reduz só os caracteres, sem mover a moldura inteira.</Hint>
           </>}
           {l.kind!=='image'&&<div className="pair"><label>Cor do desenho<input type="color" value={l.color} onChange={e=>update(sel,{color:e.target.value})}/></label>{(l.kind==='alert'||l.kind==='title')&&<label>Cor do texto<input type="color" value={l.ink} onChange={e=>update(sel,{ink:e.target.value})}/></label>}</div>}
+          <div className="paletteRow" aria-label="Paletas rápidas">{palettes.map(palette=><button key={palette.name} type="button" title={palette.name} aria-label={'Aplicar paleta '+palette.name} style={{background:palette.color}} onClick={()=>update(sel,{color:palette.color,ink:palette.ink,panel:palette.panel})}/>)}</div>
+          <Hint>Paletas rápidas mudam as cores principais da camada. Os seletores abaixo continuam livres para qualquer cor.</Hint>
           {l.kind==='alert'&&<label>Cor do painel<input type="color" value={l.panel} onChange={e=>update(sel,{panel:e.target.value})}/></label>}
-          {l.kind!=='image'&&<label>Brilho <output>{l.glow}%</output><input type="range" min="0" max="100" value={l.glow} onChange={e=>update(sel,{glow:+e.target.value})}/></label>}
+          {l.kind==='alert'&&<label>Opacidade do painel <span className="output">{l.panelOpacity}%</span><input type="range" min="0" max="100" value={l.panelOpacity} onChange={e=>update(sel,{panelOpacity:+e.target.value})}/></label>}
+          {(l.kind==='alert'||l.kind==='title')&&<label>Contorno do texto <span className="output">{l.outline}%</span><input type="range" min="0" max="100" value={l.outline} onChange={e=>update(sel,{outline:+e.target.value})}/></label>}
+          {(l.kind==='alert'||l.kind==='title')&&<Hint>O contorno escurece as bordas das letras para manter a leitura sobre gameplay claro.</Hint>}
+          {l.kind!=='image'&&<label>Brilho <span className="output">{l.glow}%</span><input type="range" min="0" max="100" value={l.glow} onChange={e=>update(sel,{glow:+e.target.value})}/></label>}
           {l.kind!=='image'&&<Hint>O brilho cria uma névoa colorida ao redor do texto e dos traços. Use valores baixos para não estourar a imagem.</Hint>}
         </details>
         <details open><summary>Posição e forma</summary>
           <Hint>Você também pode arrastar a camada diretamente na prévia. Os números servem para ajuste fino.</Hint>
-          <label>Tamanho <output>{Math.round(l.scale*100)}%</output><input type="range" min="35" max="200" value={Math.round(l.scale*100)} onChange={e=>update(sel,{scale:+e.target.value/100})}/></label>
-          <label>Rotação <output>{l.rotation}°</output><input type="range" min="-180" max="180" value={l.rotation} onChange={e=>update(sel,{rotation:+e.target.value})}/></label>
-          <label>Opacidade <output>{l.opacity}%</output><input type="range" min="0" max="100" value={l.opacity} onChange={e=>update(sel,{opacity:+e.target.value})}/></label>
+          <label>Tamanho <span className="output">{Math.round(l.scale*100)}%</span><input type="range" min="35" max="200" value={Math.round(l.scale*100)} onChange={e=>update(sel,{scale:+e.target.value/100})}/></label>
+          <label>Rotação <span className="output">{l.rotation}°</span><input type="range" min="-180" max="180" value={l.rotation} onChange={e=>update(sel,{rotation:+e.target.value})}/></label>
+          <label>Opacidade <span className="output">{l.opacity}%</span><input type="range" min="0" max="100" value={l.opacity} onChange={e=>update(sel,{opacity:+e.target.value})}/></label>
           <div className="pair">{(['x','y'] as const).map((axis,i)=><label key={axis}>Posição {axis.toUpperCase()}<input type="number" min="0" max={Math.floor((i?540:960)-sizes[l.kind][i]*l.scale)} value={l[axis]} onChange={e=>update(sel,{[axis]:+e.target.value})}/></label>)}</div>
           <Hint>X mede a distância da esquerda; Y mede a distância do topo. A cena usa proporção 16:9.</Hint>
         </details>
@@ -113,6 +125,8 @@ export default function Studio() {
             <Hint>{entranceInfo[l.entrance].note}.</Hint>
             <label>Saída do alerta<select value={l.exit} onChange={e=>update(sel,{exit:e.target.value as Exit})}>{exits.map(exit=><option key={exit} value={exit}>{exitInfo[exit].name}</option>)}</select></label>
             <Hint>{exitInfo[l.exit].note}.</Hint>
+            <label>Velocidade da animação <span className="output">{l.motionMs} ms</span><input type="range" min="150" max="800" step="10" value={l.motionMs} onChange={e=>update(sel,{motionMs:+e.target.value})}/></label>
+            <Hint>Valores menores fazem o alerta entrar e sair mais rápido; valores maiores deixam a movimentação mais suave e visível.</Hint>
           </>}
           {l.kind!=='alert'&&<Hint>Entrada e saída são exclusivas do alerta porque as outras camadas permanecem na tela.</Hint>}
         </details>
@@ -125,7 +139,7 @@ export default function Studio() {
       <details open={!l||undefined}><summary>Configuração da cena</summary>
         <Hint>A configuração da cena vale para todos os alertas e camadas.</Hint>
         <label>Nome da cena<input maxLength={48} value={scene.name} onChange={e=>updateScene({name:e.target.value})}/></label>
-        <label>Duração do alerta <output>{scene.seconds} s</output><input type="range" min="2" max="20" value={scene.seconds} onChange={e=>updateScene({seconds:+e.target.value})}/></label>
+        <label>Duração do alerta <span className="output">{scene.seconds} s</span><input type="range" min="2" max="20" value={scene.seconds} onChange={e=>updateScene({seconds:+e.target.value})}/></label>
         <Hint>É o tempo que cada apoio permanece visível antes da saída escolhida.</Hint>
         <button onClick={backup}>Exportar arquivo</button><label>Importar cena<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>24000)throw Error();replace(readScene(await file.text()));}catch{notify('Arquivo inválido. Escolha um JSON exportado pelo Estúdio.');}}}/></label>
         <Hint>O arquivo guarda a composição para backup ou para usar em outro navegador.</Hint>
@@ -135,7 +149,7 @@ export default function Studio() {
         <label>Tipo de som<select value={scene.sound} onChange={e=>updateScene({sound:e.target.value as SoundName})}>{sounds.map(sound=><option key={sound} value={sound}>{soundInfo[sound].name}</option>)}</select></label>
         <Hint>{soundInfo[scene.sound].note}.</Hint>
         {scene.sound==='personalizado'&&<form onSubmit={e=>{e.preventDefault();applyAudioUrl('soundUrl',String(new FormData(e.currentTarget).get('src')||''));}}><label>Endereço do som<input type="url" name="src" placeholder="https://…" defaultValue={scene.soundUrl} maxLength={720}/></label><Hint>Use um arquivo curto em MP3, OGG ou WAV, publicado em HTTPS. Deixe vazio e aplique para remover.</Hint><button>Aplicar som</button></form>}
-        <label>Volume do som <output>{scene.soundVolume}%</output><input type="range" min="0" max="100" value={scene.soundVolume} onChange={e=>updateScene({soundVolume:+e.target.value})}/></label>
+        <label>Volume do som <span className="output">{scene.soundVolume}%</span><input type="range" min="0" max="100" value={scene.soundVolume} onChange={e=>updateScene({soundVolume:+e.target.value})}/></label>
         <Hint>Controla somente o efeito do alerta. A música e a voz têm volumes separados.</Hint>
         <button onClick={()=>playAlertSound(scene)} disabled={scene.sound==='nenhum'}>Testar som</button>
       </details>
@@ -143,7 +157,11 @@ export default function Studio() {
         <Hint>Usa as vozes instaladas no navegador ou no OBS para ler o apoio em português.</Hint>
         <label>Leitura<select value={scene.voice} onChange={e=>updateScene({voice:e.target.value as VoiceMode})}>{voiceModes.map(mode=><option key={mode} value={mode}>{voiceInfo[mode].name}</option>)}</select></label>
         <Hint>{voiceInfo[scene.voice].note}. A disponibilidade da voz depende do sistema onde o OBS estiver rodando.</Hint>
-        <label>Volume da voz <output>{scene.voiceVolume}%</output><input type="range" min="0" max="100" value={scene.voiceVolume} onChange={e=>updateScene({voiceVolume:+e.target.value})}/></label>
+        <label>Volume da voz <span className="output">{scene.voiceVolume}%</span><input type="range" min="0" max="100" value={scene.voiceVolume} onChange={e=>updateScene({voiceVolume:+e.target.value})}/></label>
+        <label>Velocidade da voz <span className="output">{scene.voiceRate}%</span><input type="range" min="50" max="200" value={scene.voiceRate} onChange={e=>updateScene({voiceRate:+e.target.value})}/></label>
+        <Hint>Controla o ritmo da leitura. 100% é o ritmo normal.</Hint>
+        <label>Tom da voz <span className="output">{scene.voicePitch}%</span><input type="range" min="0" max="200" value={scene.voicePitch} onChange={e=>updateScene({voicePitch:+e.target.value})}/></label>
+        <Hint>Controla se a leitura fica mais grave ou mais aguda. Algumas vozes do sistema ignoram o tom.</Hint>
         <button onClick={()=>speakSupport(scene,example)} disabled={scene.voice==='desligada'}>Testar voz</button>
       </details>
       <details open><summary>Música de fundo</summary>
@@ -151,7 +169,7 @@ export default function Studio() {
         <label>Música<select value={scene.music} onChange={e=>updateScene({music:e.target.value as MusicMode})}>{musicModes.map(mode=><option key={mode} value={mode}>{musicInfo[mode].name}</option>)}</select></label>
         <Hint>{musicInfo[scene.music].note}. Para música por link, use somente áudio que você tem direito de transmitir.</Hint>
         {scene.music==='personalizada'&&<form onSubmit={e=>{e.preventDefault();applyAudioUrl('musicUrl',String(new FormData(e.currentTarget).get('src')||''));}}><label>Endereço da música<input type="url" name="src" placeholder="https://…" defaultValue={scene.musicUrl} maxLength={720}/></label><Hint>O arquivo precisa ser público em HTTPS. O carregamento depende do servidor onde ele está hospedado.</Hint><button>Aplicar música</button></form>}
-        <label>Volume da música <output>{scene.musicVolume}%</output><input type="range" min="0" max="100" value={scene.musicVolume} onChange={e=>updateScene({musicVolume:+e.target.value})}/></label>
+        <label>Volume da música <span className="output">{scene.musicVolume}%</span><input type="range" min="0" max="100" value={scene.musicVolume} onChange={e=>updateScene({musicVolume:+e.target.value})}/></label>
         <button onClick={toggleMusicPreview} disabled={scene.music==='nenhuma'}>{musicPlaying?'Parar teste de música':'Testar música'}</button>
       </details>
     </aside></div>
