@@ -1,22 +1,25 @@
 
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { signAuthToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { email, password } = body;
+    const body = await req.json().catch(() => null);
+    const { email, password } = body || {};
+    if (typeof email !== "string" || email.length > 254 || typeof password !== "string" || password.length > 1024) {
+      return NextResponse.json({ error: "Informe e-mail e senha." }, { status: 400 });
+    }
 
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: email.trim() },
     });
 
     if (!user || !user.passwordHash) {
       return NextResponse.json(
-        { error: "Usuário não encontrado." },
-        { status: 404 }
+        { error: "E-mail ou senha inválidos." },
+        { status: 401 }
       );
     }
 
@@ -27,21 +30,12 @@ export async function POST(req: Request) {
 
     if (!passwordMatch) {
       return NextResponse.json(
-        { error: "Senha inválida." },
+        { error: "E-mail ou senha inválidos." },
         { status: 401 }
       );
     }
 
-    const token = jwt.sign(
-      {
-        id: user.id,
-        email: user.email,
-      },
-      process.env.JWT_SECRET || "dev-secret",
-      {
-        expiresIn: "7d",
-      }
-    );
+    const token = signAuthToken({ id: user.id, email: user.email });
 
     const response = NextResponse.json({
       success: true,

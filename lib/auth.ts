@@ -5,12 +5,18 @@ export interface AuthTokenPayload {
   email: string;
 }
 
-const secret = process.env.JWT_SECRET || "dev-secret";
+export function sessionSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || Buffer.byteLength(secret) < 32) throw new Error("JWT_SECRET precisa ter ao menos 32 bytes");
+  return secret;
+}
 
 export function signAuthToken(payload: AuthTokenPayload) {
-  return jwt.sign(payload, secret, { expiresIn: "7d" });
+  return jwt.sign(payload, sessionSecret(), { algorithm: "HS256", expiresIn: "7d" });
 }
 
 export function verifyAuthToken(token: string) {
-  return jwt.verify(token, secret) as AuthTokenPayload;
+  const payload = jwt.verify(token, sessionSecret(), { algorithms: ["HS256"] });
+  if (typeof payload === "string" || typeof payload.id !== "string" || typeof payload.email !== "string") throw new Error("Sessão inválida");
+  return { id: payload.id, email: payload.email };
 }

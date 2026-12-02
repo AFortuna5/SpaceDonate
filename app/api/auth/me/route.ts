@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+import { verifyAuthToken } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
@@ -15,13 +15,7 @@ export async function GET() {
       );
     }
 
-    const decoded = jwt.verify(
-      token.value,
-      process.env.JWT_SECRET || "dev-secret"
-    ) as {
-      id: string;
-      email: string;
-    };
+    const decoded = verifyAuthToken(token.value);
 
     const user = await prisma.user.findUnique({
       where: {

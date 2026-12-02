@@ -1,32 +1,27 @@
 
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { signAuthToken, sessionSecret } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
-function createAuthToken(user: { id: string; email: string }) {
-  return jwt.sign(
-    { id: user.id, email: user.email },
-    process.env.JWT_SECRET || "dev-secret",
-    { expiresIn: "7d" }
-  );
-}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { creatorName, email, password } = body;
+    const body = await req.json().catch(() => null);
+    const creatorName = typeof body?.creatorName === "string" ? body.creatorName.trim() : "";
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = body?.password;
 
-    if (!creatorName || !email || !password) {
+    if (!creatorName || creatorName.length > 40 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
       return NextResponse.json(
-        { error: "Preencha todos os campos." },
+        { error: "Informe um nome de até 40 caracteres, e-mail válido e senha de pelo menos 8 caracteres (até 72 bytes)." },
         { status: 400 }
       );
     }
 
+    sessionSecret();
     const existingUser = await prisma.user.findFirst({
       where: {
-        OR: [{ email }, { creatorName }],
+        OR: [{ email: { equals: email, mode: "insensitive" } }, { creatorName }],
       },
     });
 
@@ -47,7 +42,7 @@ export async function POST(req: Request) {
       },
     });
 
-    const token = createAuthToken({ id: user.id, email: user.email });
+    const token = signAuthToken({ id: user.id, email: user.email });
     const response = NextResponse.json({
       success: true,
       user: {
