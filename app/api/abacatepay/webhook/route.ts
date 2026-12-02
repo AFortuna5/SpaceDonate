@@ -23,15 +23,20 @@ export async function POST(req: Request) {
   if (!Object.hasOwn(statuses, event?.event)) return new Response(null, { status: 204 });
   const pix = event?.data?.transparent;
   if (typeof pix?.id !== "string" || typeof event.devMode !== "boolean" || (status === "PAID" && pix.status !== "PAID")) return new Response(null, { status: 400 });
-  const charge = await prisma.charge.findUnique({ where: { providerId: pix.id } });
-  // Provider may notify before the create request finishes. Request redelivery.
+  let charge = await prisma.charge.findUnique({ where: { providerId: pix.id } });
+  // Recover a charge if the provider accepted it but its HTTP response never reached us.
+  if (!charge && typeof pix.externalId === 'string') {
+    await prisma.charge.updateMany({ where: { id: pix.externalId, providerId: null, amountCents: pix.amount, mode: event.devMode ? 'sandbox' : 'live' }, data: { providerId: pix.id } });
+    charge = await prisma.charge.findUnique({ where: { providerId: pix.id } });
+  }
   if (!charge) return new Response(null, { status: pix.externalId ? 503 : 204 });
   if (charge.amountCents !== pix.amount || (charge.mode === "sandbox") !== event.devMode) return new Response(null, { status: 409 });
+  const settled = charge;
   await prisma.$transaction(async tx => {
     // Serialize per channel before allocating the SSE cursor, including concurrent confirmations.
-    await tx.$queryRaw`SELECT id FROM "User" WHERE id=${charge.creatorId} FOR UPDATE`;
-    const changed = await tx.charge.updateMany({ where: { id: charge.id, status: { in: status === "PAID" ? ["PENDING", "EXPIRED"] : ["PAID", "PENDING", "EXPIRED"] } }, data: { status } });
-    if (status === "PAID" && changed.count) await tx.liveAlert.create({ data: { creatorId: charge.creatorId, chargeId: charge.id } });
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id=${settled.creatorId} FOR UPDATE`;
+    const changed = await tx.charge.updateMany({ where: { id: settled.id, status: { in: status === "PAID" ? ["PENDING", "EXPIRED"] : ["PAID", "PENDING", "EXPIRED"] } }, data: { status } });
+    if (status === "PAID" && changed.count) await tx.liveAlert.create({ data: { creatorId: settled.creatorId, chargeId: settled.id } });
   });
   return new Response(null, { status: 204 });
 }

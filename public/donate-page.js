@@ -43,6 +43,7 @@
   const pixLabel = document.getElementById('pixLabel')
   const pixNote = document.getElementById('pixNote')
   let pixCodeVal = ''
+  let watch = 0
 
   function setStatus(message, type = '') {
     statusEl.textContent = message
@@ -65,6 +66,7 @@
       return
     }
 
+    const generation = ++watch
     submitBtn.disabled = true
     pixResult.classList.remove('open')
     setStatus('Gerando QR de demonstração...')
@@ -89,6 +91,24 @@
       pixResult.classList.add('open')
       setStatus('QR de demonstração gerado.', 'success')
 
+      if (result.provider === 'abacatepay') {
+        const poll = async () => {
+          if (watch !== generation) return
+          try {
+            const response = await fetch('/api/charges/' + encodeURIComponent(result.id))
+            if (!response.ok) throw new Error()
+            const { status } = await response.json()
+            if (watch !== generation) return
+            if (status !== 'PENDING') {
+              const labels = { PAID: 'Pagamento confirmado.', EXPIRED: 'QR expirado. Gere outro para continuar.', REFUNDED: 'Pagamento reembolsado.', LOST: 'Pagamento contestado.' }
+              pixNote.textContent = labels[status] || 'Cobrança encerrada.'
+              return
+            }
+          } catch { if (watch === generation) pixNote.textContent = 'Aguardando confirmação do provedor.' }
+          if (watch === generation && Date.now() < Date.parse(result.expiresAt) + 15000) setTimeout(poll, 5000)
+        }
+        setTimeout(poll, 5000)
+      }
       const counter = document.getElementById('statCount')
       counter.textContent = String(Number(counter.textContent || '0') + 1)
       const orbitRect = orbitVisual?.getBoundingClientRect()
