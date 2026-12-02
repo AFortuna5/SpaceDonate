@@ -33,9 +33,9 @@ export default function Page() {
         <div className="dash-panel">
           <h2>Resumo operacional</h2>
           <div className="metric-grid">
-            <div className="metric"><span>Donates hoje</span><strong>—</strong><small>aguardando persistência</small></div>
-            <div className="metric"><span>Alertas entregues</span><strong>—</strong><small>aguardando eventos</small></div>
-            <div className="metric"><span>Pagamento Pix</span><strong>demo</strong><small>integração pendente</small></div>
+            <div className="metric"><span>Doações confirmadas</span><strong id="paidCount">—</strong></div>
+            <div className="metric"><span>Total confirmado</span><strong id="paidTotal">—</strong></div>
+            <div className="metric"><span>Pagamento Pix</span><strong id="pixMode">—</strong></div>
           </div>
         </div>
 
@@ -52,13 +52,9 @@ export default function Page() {
         </div>
 
         <div className="dash-panel">
-          <h2>Fila de implementação</h2>
-          <div className="setup-list">
-            <div className="setup-item"><span>Salvar doações no banco</span><b>pendente</b></div>
-            <div className="setup-item"><span>Integração real de Pix/AbacatePay</span><b>pendente</b></div>
-            <div className="setup-item"><span>Broadcast SSE para alertas ao vivo</span><b>pendente</b></div>
-            <div className="setup-item"><span>OAuth YouTube/Twitch</span><b>pendente</b></div>
-          </div>
+          <h2>Testar na live</h2>
+          <div><p>Use o link privado no OBS. Não o compartilhe no chat.</p>
+            <button className="btn" id="sendTest" disabled>Enviar alerta de teste</button><p id="testStatus" role="status"></p></div>
         </div>
       </div>
 

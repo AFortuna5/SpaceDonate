@@ -41,7 +41,7 @@
             <span class="alert-verb">${esc(verb)}</span>
             <span class="alert-amount">R$ ${reais}</span>
           </div>
-          <div class="alert-tag">${esc(tag)}</div>
+          <div class="alert-tag">${donation.type === 'test' ? 'Demonstração' : esc(tag)}</div>
           <div class="alert-message">${esc(donation.message || 'Sua energia fez a live brilhar!')}</div>
         </div>
       </div>
@@ -141,45 +141,19 @@
   const dot = document.getElementById('statusDot')
   const statusText = document.getElementById('statusText')
   const overlayBadge = document.getElementById('overlayBadge')
-  let connectedOnce = false
-  let isTestMode = false
-
-  function connect() {
-    const events = new EventSource('/api/alerts/stream')
-
-    events.onopen = () => {
-      connectedOnce = true
-      dot.className = 'status-dot connected'
-      statusText.textContent = isTestMode ? 'teste ativo' : 'conectado'
-    }
-
-    events.onmessage = (event) => {
-      const data = JSON.parse(event.data)
-      if (data.type === 'connected') {
-        dot.className = 'status-dot connected'
-        statusText.textContent = isTestMode ? 'teste ativo' : 'aguardando eventos'
-      }
-      if (data.type === 'donation' || data.type === 'test') enqueue(data)
-    }
-
-    events.onerror = () => {
-      events.close()
-      if (connectedOnce) {
-        dot.className = 'status-dot connected'
-        statusText.textContent = 'aguardando eventos'
-        return
-      }
-      dot.className = 'status-dot error'
-      statusText.textContent = 'reconectando...'
-      setTimeout(connect, 3000)
-    }
-  }
-
-  connect()
-
   const params = new URLSearchParams(location.search)
+  const key = new URLSearchParams(location.hash.slice(1)).get('key')
+  if (key && params.get('test') !== 'true') {
+    const events = new EventSource('/api/alerts/stream?key=' + encodeURIComponent(key))
+    events.onopen = () => { dot.className = 'status-dot connected'; statusText.textContent = 'conectado' }
+    events.onmessage = event => {
+      const data = JSON.parse(event.data)
+      if (data.type === 'test' || data.type === 'donation') enqueue(data)
+    }
+    events.onerror = () => { statusText.textContent = events.readyState === EventSource.CLOSED ? 'Abra um novo link do painel' : 'reconectando...' }
+  } else statusText.textContent = 'Abra o link privado do painel'
   if (params.get('test') === 'true') {
-    isTestMode = true
+    dot.className = "status-dot connected"
     overlayBadge.querySelector('span:last-child').textContent = 'modo de teste'
     statusText.textContent = 'teste ativo'
 

@@ -20,7 +20,22 @@
     const donate = '/donate?channel=' + encodeURIComponent(user.id)
     document.getElementById('donateUrl').textContent = location.origin + donate
     document.querySelectorAll('a[href="/donate"]').forEach(link => { link.href = donate })
-    document.getElementById('overlayUrl').textContent = location.origin + '/overlay?test=true'
+    const resChannel = await fetch('/api/channel')
+    if (!resChannel.ok) { document.getElementById('testStatus').textContent = 'Não foi possível carregar o canal.'; return }
+    const info = await resChannel.json()
+    document.getElementById('paidCount').textContent = info.paid
+    document.getElementById('paidTotal').textContent = (info.cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact' })
+    document.getElementById('pixMode').textContent = info.mode === 'live' ? 'ativo' : 'demonstração'
+    document.getElementById('overlayUrl').textContent = location.origin + (info.overlay || '/overlay?test=true')
+    if (info.overlay) document.querySelectorAll('a[href="/overlay?test=true"]').forEach(link => link.href = info.overlay)
+    const btn = document.getElementById('sendTest')
+    btn.disabled = !info.overlay
+    if (btn.disabled) document.getElementById('testStatus').textContent = 'Somente prévia local disponível.'
+    btn.onclick = async () => {
+      btn.disabled = true
+      try { const res = await fetch('/api/test-alert', { method: 'POST' }); document.getElementById('testStatus').textContent = res.ok ? 'Teste enviado ao overlay conectado.' : 'Não foi possível enviar. Tente novamente em um minuto.' }
+      finally { btn.disabled = false }
+    }
   }
 
   async function logout() {
