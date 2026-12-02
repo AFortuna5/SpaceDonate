@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { Canvas, Mark } from './Canvas';
-import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example } from '@/lib/scene';
+import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example, publicImage } from '@/lib/scene';
 import type { Layer, Scene, Kind, Form } from '@/lib/scene';
 import './studio.css';
 
@@ -64,9 +64,10 @@ export default function Studio() {
       <div className="tools"><select aria-label="Tipo de nova camada" value={addKind} onChange={e=>chooseKind(e.target.value as Kind)}>{kinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select><button onClick={add} disabled={scene.layers.length>=12}>Adicionar camada</button><span>{scene.layers.length}/12</span></div>
     </section>
     <aside className="inspector"><h2>{l?labels[l.kind]:'Ajustes da cena'}</h2>
-      {l&&<><label>Desenho<select value={l.form} onChange={e=>update(sel,{form:e.target.value as Form})} disabled={l.kind==='camera'||l.kind==='title'}>{forms.map((f,i)=><option key={f} value={f}>{['Anel','Onda','Eclipse'][i]}</option>)}</select></label>
+      {l&&<>{(l.kind==='seal'||l.kind==='alert')&&<label>Desenho<select value={l.form} onChange={e=>update(sel,{form:e.target.value as Form})}>{forms.map((f,i)=><option key={f} value={f}>{['Anel','Onda','Eclipse'][i]}</option>)}</select></label>}
+        {l.kind==='image'&&<form key={l.id} onSubmit={e=>{e.preventDefault();const src=String(new FormData(e.currentTarget).get('src')||'').trim();if(!publicImage(src)){notify('Use o endereço HTTPS público da imagem.');return;}update(sel,{src});notify('Imagem vinculada. Confira a prévia antes de exportar.');}}><label>Endereço da sua arte<input type="url" name="src" placeholder="https://…" defaultValue={l.src||''} maxLength={720} required/></label><p>O OBS carrega a imagem desse endereço. Use um link público, sem senha.</p><button>Aplicar imagem</button></form>}
         {(l.kind==='alert'||l.kind==='title')&&<><label>Texto<input value={l.text} maxLength={64} onChange={e=>update(sel,{text:e.target.value})}/></label><label>Letra<select value={l.font} onChange={e=>update(sel,{font:e.target.value as Layer['font']})}><option value="display">Michroma</option><option value="body">Chakra Petch</option></select></label></>}
-        <div className="pair"><label>Cor do desenho<input type="color" value={l.color} onChange={e=>update(sel,{color:e.target.value})}/></label>{(l.kind==='alert'||l.kind==='title')&&<label>Cor do texto<input type="color" value={l.ink} onChange={e=>update(sel,{ink:e.target.value})}/></label>}</div>
+        {l.kind!=='image'&&<div className="pair"><label>Cor do desenho<input type="color" value={l.color} onChange={e=>update(sel,{color:e.target.value})}/></label>{(l.kind==='alert'||l.kind==='title')&&<label>Cor do texto<input type="color" value={l.ink} onChange={e=>update(sel,{ink:e.target.value})}/></label>}</div>}
         <label>Tamanho <output>{Math.round(l.scale*100)}%</output><input type="range" min="35" max="200" value={Math.round(l.scale*100)} onChange={e=>update(sel,{scale:+e.target.value/100})}/></label>
         <label>Opacidade <output>{l.opacity}%</output><input type="range" min="0" max="100" value={l.opacity} onChange={e=>update(sel,{opacity:+e.target.value})}/></label>
         <div className="pair">{(['x','y'] as const).map((axis,i)=><label key={axis}>Posição {axis.toUpperCase()}<input type="number" min="0" max={Math.floor((i?540:960)-sizes[l.kind][i]*l.scale)} value={l[axis]} onChange={e=>update(sel,{[axis]:+e.target.value})}/></label>)}</div>

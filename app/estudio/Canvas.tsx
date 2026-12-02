@@ -10,6 +10,7 @@ export function Mark({form}: {form:Form}) {
 }
 function Artwork({l, event}:{l:Layer;event:Support|null}) {
   const family=l.font==='display'?'var(--display)':'var(--body)';
+  if(l.kind==='image') return l.src?<image href={l.src} width="224" height="126" preserveAspectRatio="xMidYMid meet"/>:null;
   if(l.kind==='seal') return <Mark form={l.form}/>;
   if(l.kind==='camera') return <g fill="none" stroke="currentColor"><rect x="1" y="1" width="220" height="123" strokeOpacity=".5"/><path d="M1 24V1h42m177 100v22h-42" strokeWidth="3"/><path d="M180 1h40v6h-46Z" fill="currentColor"/></g>;
   if(l.kind==='title') return <svg width="290" height="42"><path d="M0 37h38" stroke="currentColor" strokeWidth="2"/><text x="1" y="27" fill={l.ink} fontFamily={family} fontSize="24">{l.text}</text></svg>;

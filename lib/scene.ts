@@ -1,17 +1,21 @@
-export const kinds = ['alert', 'title', 'camera', 'seal'] as const;
+export const kinds = ['alert', 'title', 'camera', 'seal', 'image'] as const;
 export type Kind = typeof kinds[number];
 export const forms = ['anel', 'pulso', 'eclipse'] as const;
 export type Form = typeof forms[number];
-export const labels: Record<Kind, string> = { alert: 'Alerta de apoio', title: 'Texto', camera: 'Moldura de câmera', seal: 'Emblema' };
-export type Layer = { id: string; kind: Kind; form: Form; text: string; x: number; y: number; scale: number; color: string; ink: string; opacity: number; display: boolean; font: 'display' | 'body'; };
+export const labels: Record<Kind, string> = { alert: 'Alerta de apoio', title: 'Texto', camera: 'Moldura de câmera', seal: 'Emblema', image: 'Arte do canal' };
+export type Layer = { id: string; kind: Kind; form: Form; text: string; src?: string; x: number; y: number; scale: number; color: string; ink: string; opacity: number; display: boolean; font: 'display' | 'body'; };
 export type Scene = { version: 1; name: string; seconds: number; layers: Layer[] };
-export const sizes: Record<Kind, [number,number]> = { alert: [352,84], title:[290,42], camera:[222,125], seal:[86,86] };
+export const sizes: Record<Kind, [number,number]> = { alert: [352,84], title:[290,42], camera:[222,125], seal:[86,86], image:[224,126] };
+export function publicImage(value:string) {
+  if(value.length>720)return false;
+  try {const u=new URL(value);return u.protocol==='https:' && !u.username && !u.password;}catch{return false;}
+}
 export const limit = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 export function contain(l: Layer): Layer {
   return {...l, x: limit(Math.round(l.x),0,Math.floor(960-sizes[l.kind][0]*l.scale)), y: limit(Math.round(l.y),0,Math.floor(540-sizes[l.kind][1]*l.scale))};
 }
 export function layer(kind: Kind, id: string, form: Form = 'anel'): Layer {
-  const text = {alert:'Valeu pelo apoio!',title:'Meu canal',camera:'',seal:''}[kind];
+  const text = {alert:'Valeu pelo apoio!',title:'Meu canal',camera:'',seal:'',image:''}[kind];
   return { id, kind, form, text, x:48,y:48,scale:1,color:'#C4B5FD',ink:'#F2EDFF',opacity:100,display:true,font:'display' };
 }
 function preset(name:string, form:Form, entries: [Kind,Partial<Layer>][]):Scene {
@@ -34,6 +38,7 @@ export function readScene(text:string):Scene {
   const ids=new Set();
   const layers=s.layers.map((l:Layer)=>{
     if(!l || !kinds.includes(l.kind) || !forms.includes(l.form) || !/^[a-z0-9-]{1,40}$/i.test(l.id) || ids.has(l.id) || !hex(l.color) || !hex(l.ink) || typeof l.text!=='string' || l.text.length>64 || !bounded(l.x,0,960) || !bounded(l.y,0,540) || !bounded(l.scale,.35,2) || !bounded(l.opacity,0,100) || typeof l.display!=='boolean' || !['body','display'].includes(l.font)) throw Error('Camada inválida.');
+    if(l.src!==undefined && (typeof l.src!=='string'||(l.src!==''&&!publicImage(l.src)))) throw Error('Endereço de imagem inválido.');
     ids.add(l.id);return contain(l);
   });
   return {version:1,name:s.name,seconds:s.seconds,layers};
