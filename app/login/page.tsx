@@ -58,7 +58,7 @@ export default function Page() {
           <span className="soon-badge">indisponível</span>
         </button>
 
-        <p className="footer-note">Esqueceu a senha? <a href="#" data-action="5">Recuperar acesso</a></p>
+        <p className="footer-note">Esqueceu a senha? <a href="/conta">Recuperar acesso</a></p>
       </div>
 
       <div className="panel-tab" id="panel-register">

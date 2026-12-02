@@ -59,7 +59,7 @@ export default function Page() {
       </div>
 
       <aside className="dash-panel">
-        <h2>Conta</h2>
+        <h2>Conta</h2><a href="/conta?verify">Confirmar meu e-mail</a>
         <div id="socialLinks" className="auth-actions"></div><p id="socialStatus" role="status"></p>
         <div className="profile-line"><span>Canal</span><strong id="creatorName">...</strong></div>
         <div className="profile-line"><span>E-mail</span><strong id="email">...</strong></div>

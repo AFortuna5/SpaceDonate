@@ -110,7 +110,6 @@
   for (const el of document.querySelectorAll('[data-action="0"]')) el.addEventListener("click", event => { switchTab('login') });
   for (const el of document.querySelectorAll('[data-action="1"]')) el.addEventListener("click", event => { switchTab('register') });
   for (const el of document.querySelectorAll('[data-action="2"]')) el.addEventListener("click", event => { togglePass('login-pass', el) });
-  for (const el of document.querySelectorAll('[data-action="5"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Recuperação de senha ainda não implementada.') });
   for (const el of document.querySelectorAll('[data-action="6"]')) el.addEventListener("click", event => { togglePass('reg-pass', el) });
   for (const el of document.querySelectorAll('[data-action="7"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Termos de uso ainda não publicados.') });
   for (const el of document.querySelectorAll('[data-action="8"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Política de privacidade ainda não publicada.') });
