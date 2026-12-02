@@ -15,6 +15,12 @@ model User {
   passwordHash String
   createdAt    DateTime   @default(now())
 
+  verifiedAt DateTime?
+  passwordChangedAt DateTime?
+  charges Charge[]
+  alerts LiveAlert[]
+  identities SocialIdentity[]
+  tickets AccountTicket[]
   donations Donation[]
 }
 
@@ -28,4 +34,56 @@ model Donation {
 
   userId String?
   user   User? @relation(fields: [userId], references: [id])
+}
+
+// Separate ledger: historical Donation.amount has no reliable unit.
+model Charge {
+  id          String   @id @default(uuid())
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id])
+  donorName   String
+  message     String?
+  amountCents Int
+  mode        String
+  status      String   @default("PENDING")
+  providerId  String?  @unique
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  alert       LiveAlert?
+  @@index([creatorId, status, createdAt])
+}
+
+model LiveAlert {
+  id        BigInt   @id @default(autoincrement())
+  creatorId String
+  creator   User     @relation(fields: [creatorId], references: [id])
+  chargeId  String?  @unique
+  charge    Charge?  @relation(fields: [chargeId], references: [id])
+  createdAt DateTime @default(now())
+  @@index([creatorId, id])
+}
+
+model RequestLimit {
+  key       String @id
+  hits      Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model SocialIdentity {
+  provider String
+  subject  String
+  userId   String
+  user     User @relation(fields: [userId], references: [id])
+  @@id([provider, subject])
+  @@unique([userId, provider])
+}
+
+model AccountTicket {
+  hash      String   @id
+  purpose   String
+  userId    String
+  user      User @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  @@index([userId, purpose])
 }
