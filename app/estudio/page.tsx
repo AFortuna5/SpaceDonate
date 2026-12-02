@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode } from 'react';
 import { Canvas, Mark } from './Canvas';
 import { presets, labels, kinds, layer, contain, sizes, forms, encodeScene, readScene, example, publicImage, typefaces, fontSpec, effects, effectInfo, entrances, entranceInfo, exits, exitInfo, sounds, soundInfo, voiceModes, voiceInfo, musicModes, musicInfo } from '@/lib/scene';
@@ -15,7 +15,13 @@ const palettes=[
   {name:'Âmbar solar',color:'#D9B66A',ink:'#FFF9EA',panel:'#2B2110'},
   {name:'Ionosfera',color:'#9DC8DF',ink:'#F0FAFF',panel:'#102231'},
 ];
-function Hint({children}:{children:ReactNode}) { return <p className="hint">{children}</p>; }
+function Hint({children}:{children:ReactNode}) {
+  const [open,setOpen]=useState(false), id=useId();
+  return <span className={`hintWrap${open?' open':''}`}>
+    <button type="button" className="hintButton" aria-label={open?'Ocultar explicação':'Mostrar explicação'} aria-expanded={open} aria-controls={id} onClick={()=>setOpen(!open)} onBlur={()=>setOpen(false)} onKeyDown={e=>{if(e.key==='Escape')setOpen(false);}}>?</button>
+    <span id={id} role="tooltip" className="hintBubble">{children}</span>
+  </span>;
+}
 
 export default function Studio() {
   const [scene,setScene]=useState<Scene>(presets[0]), [sel,select]=useState('layer-2');

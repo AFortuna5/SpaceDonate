@@ -33,7 +33,11 @@
 .studio footer{justify-content:flex-start;flex-wrap:wrap;margin-top:26px}.studio dialog{color:var(--text);background:var(--desk);width:min(460px,92vw);border:1px solid var(--edge);border-radius:8px;padding:24px}.studio dialog::backdrop{background:#090511bc}
 .studio dialog p{line-height:1.55}.studio dialog>button:last-child{margin-top:16px}
 @media(max-width:760px){.studioGrid{grid-template-columns:1fr}.inspector{border-left:0;padding:18px 0 0;border-top:1px solid var(--edge)}.studioHeading{align-items:flex-start;flex-wrap:wrap;padding:22px 0 10px}.studio .modelStrip button{font-size:14px;padding-right:6px;margin:0}.modelStrip{gap:6px}.rackHead{margin-top:14px}}
-.studio .hint{color:var(--soft);font-size:13.5px;line-height:1.45;margin:6px 0 10px;max-width:58ch}
+.hintWrap{position:relative;display:block;height:19px;margin:-2px 0 1px;text-align:right;z-index:8}
+.studio .hintButton{width:19px;height:19px;min-width:19px;margin:0;padding:0;border-color:transparent;border-radius:50%;display:inline-grid;place-items:center;background:transparent;font-size:12px;line-height:1;color:#858e9b}
+.studio .hintButton:hover,.hintWrap.open .hintButton{color:var(--text);border-color:var(--signal-strong)}
+.hintBubble{display:none;position:absolute;right:0;top:26px;width:min(290px,72vw);padding:10px 12px;border:1px solid var(--edge);border-radius:6px;background:#0c1017;color:var(--text);box-shadow:0 14px 42px rgba(0,0,0,.42);font:400 13.5px/1.48 var(--body);z-index:30}
+.hintWrap.open .hintBubble{display:block}
 .studio details>button,.studio details>form>button{margin-top:10px}
 .paletteRow{display:flex;gap:7px;margin:10px 0 4px}
 .paletteRow button{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.42)}
