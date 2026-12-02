@@ -20,6 +20,16 @@
     const donate = '/donate?channel=' + encodeURIComponent(user.id)
     document.getElementById('donateUrl').textContent = location.origin + donate
     document.querySelectorAll('a[href="/donate"]').forEach(link => { link.href = donate })
+    const socialStatus = new URLSearchParams(location.search).get('social')
+    if (socialStatus) document.getElementById('socialStatus').textContent = socialStatus === 'ok' ? 'Conta conectada.' : 'Não foi possível conectar essa conta.'
+    fetch('/api/connections').then(r => r.json()).then(({ providers }) => {
+      for (const p of providers) {
+        const el = document.createElement(p.enabled && !p.linked ? 'a' : 'span')
+        el.textContent = p.name + (p.linked ? ': conectado' : p.enabled ? ': vincular conta' : ': indisponível')
+        if (el.tagName === 'A') el.href = '/api/auth/' + p.name
+        document.getElementById('socialLinks').append(el)
+      }
+    }).catch(() => {})
     const resChannel = await fetch('/api/channel')
     if (!resChannel.ok) { document.getElementById('testStatus').textContent = 'Não foi possível carregar o canal.'; return }
     const info = await resChannel.json()

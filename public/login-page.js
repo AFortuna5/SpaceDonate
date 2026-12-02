@@ -23,10 +23,13 @@
     showToast.timer = setTimeout(() => toast.classList.remove('show'), 2800)
   }
 
-  function oauthRoadmap() {
-    showToast('OAuth com YouTube e Twitch ainda está pendente no backend.')
-  }
-
+  fetch('/api/connections').then(res => res.json()).then(({ providers }) => {
+    providers.forEach(({name, enabled}, i) => {
+      const el = document.querySelector(`[data-action="${i+3}"]`)
+      el.disabled = !enabled
+      if (enabled) { el.querySelector('.soon-badge').hidden = true; el.onclick = () => location.assign('/api/auth/' + name) }
+    })
+  }).catch(() => {})
   async function parseResponse(res) {
     try {
       return await res.json()
@@ -107,8 +110,6 @@
   for (const el of document.querySelectorAll('[data-action="0"]')) el.addEventListener("click", event => { switchTab('login') });
   for (const el of document.querySelectorAll('[data-action="1"]')) el.addEventListener("click", event => { switchTab('register') });
   for (const el of document.querySelectorAll('[data-action="2"]')) el.addEventListener("click", event => { togglePass('login-pass', el) });
-  for (const el of document.querySelectorAll('[data-action="3"]')) el.addEventListener("click", event => { oauthRoadmap() });
-  for (const el of document.querySelectorAll('[data-action="4"]')) el.addEventListener("click", event => { oauthRoadmap() });
   for (const el of document.querySelectorAll('[data-action="5"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Recuperação de senha ainda não implementada.') });
   for (const el of document.querySelectorAll('[data-action="6"]')) el.addEventListener("click", event => { togglePass('reg-pass', el) });
   for (const el of document.querySelectorAll('[data-action="7"]')) el.addEventListener("click", event => { event.preventDefault(); showToast('Termos de uso ainda não publicados.') });

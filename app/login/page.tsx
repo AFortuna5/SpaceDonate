@@ -46,16 +46,16 @@ export default function Page() {
           <span>integrações sociais</span>
           <div className="divider-line"></div>
         </div>
-        <p className="oauth-note">YouTube e Twitch ainda dependem das rotas OAuth do backend. Os botões ficam visíveis como roadmap, sem fingir que já conectam.</p>
+        <p className="oauth-note">Use uma conta que você já vinculou no painel.</p>
         <button className="oauth-btn" type="button" data-action="3">
           <span className="oauth-icon yt-icon">YT</span>
           <span className="oauth-name">Entrar com YouTube</span>
-          <span className="soon-badge">em breve</span>
+          <span className="soon-badge">indisponível</span>
         </button>
         <button className="oauth-btn" type="button" data-action="4">
           <span className="oauth-icon tw-icon">TW</span>
           <span className="oauth-name">Entrar com Twitch</span>
-          <span className="soon-badge">em breve</span>
+          <span className="soon-badge">indisponível</span>
         </button>
 
         <p className="footer-note">Esqueceu a senha? <a href="#" data-action="5">Recuperar acesso</a></p>

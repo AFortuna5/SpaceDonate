@@ -60,6 +60,7 @@ export default function Page() {
 
       <aside className="dash-panel">
         <h2>Conta</h2>
+        <div id="socialLinks" className="auth-actions"></div><p id="socialStatus" role="status"></p>
         <div className="profile-line"><span>Canal</span><strong id="creatorName">...</strong></div>
         <div className="profile-line"><span>E-mail</span><strong id="email">...</strong></div>
         <div className="profile-line"><span>Criada em</span><strong id="createdAt">...</strong></div>
