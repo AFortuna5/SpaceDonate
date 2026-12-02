@@ -11,3 +11,8 @@
 - Build: `npm run build`
 - Run locally: `npm start` after a production build, or `npm run dev` during development
 - Local site: `http://localhost:3000`
+
+## Git workflow
+
+- Create a named topic branch for each logical change, with one focused commit.
+- Use the configured project author and preserve branches when integrating.
