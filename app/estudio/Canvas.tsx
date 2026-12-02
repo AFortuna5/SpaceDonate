@@ -42,10 +42,10 @@ function EffectArt({l,w,h}:{l:Layer;w:number;h:number}) {
 export function Canvas({scene,event,selected,onPick,onMove,onEnd,backdrop=false,eventKey=0,leaving=false}:{scene:Scene;event:Support|null;selected?:string;onPick?:(id:string,e:PointerEvent<SVGGElement>)=>void;onMove?:(e:PointerEvent<SVGSVGElement>)=>void;onEnd?:()=>void;backdrop?:boolean;eventKey?:number;leaving?:boolean}) {
   const uid=useId().replace(/:/g,'');
   return <svg viewBox="0 0 960 540" aria-label={backdrop?'Prévia da cena':'Cena da transmissão'} style={{display:'block',width:'100%',height:'100%',touchAction:onPick?'none':undefined}} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd}>
-    {backdrop&&<g><defs><linearGradient id={uid} x2="0.8" y2="1"><stop stopColor="#110d20"/><stop offset=".7" stopColor="#362744"/><stop offset="1" stopColor="#67465c"/></linearGradient><pattern id={uid+'g'} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 3V0h3" fill="none" stroke="#dbc6df" opacity=".2"/></pattern></defs>
+    {backdrop&&<g><defs><linearGradient id={uid} x2="0.8" y2="1"><stop stopColor="#080a0f"/><stop offset=".68" stopColor="#151a23"/><stop offset="1" stopColor="#252b36"/></linearGradient><pattern id={uid+'g'} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 3V0h3" fill="none" stroke="#aab2c4" opacity=".15"/></pattern></defs>
       <rect width="960" height="540" fill={`url(#${uid})`}/><rect width="960" height="540" fill={`url(#${uid}g)`}/>
-      <g fill="none" stroke="#9d789e" opacity=".32">{Array.from({length:16},(_,i)=><path key={i} d={`M-30 ${366+i*8} Q125 ${295+i*7} 280 ${330+i*12} T590 ${305+i*8} T1000 ${270+i*11}`}/>)}</g>
-      <circle cx="751" cy="149" r="40" fill="#c7a9bf"/><path d="M766 112a40 40 0 0 1 0 74a42 42 0 0 0 0-74Z" fill="#e7c9d9"/>
+      <g fill="none" stroke="#687488" opacity=".34">{Array.from({length:16},(_,i)=><path key={i} d={`M-30 ${366+i*8} Q125 ${295+i*7} 280 ${330+i*12} T590 ${305+i*8} T1000 ${270+i*11}`}/>)}</g>
+      <circle cx="751" cy="149" r="40" fill="#c4c9d6"/><path d="M766 112a40 40 0 0 1 0 74a42 42 0 0 0 0-74Z" fill="#e4e7ee"/>
     </g>}
     {scene.layers.map(l=> {
       const [w,h]=sizes[l.kind];

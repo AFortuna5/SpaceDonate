@@ -94,7 +94,7 @@ export function contain(l: Layer): Layer {
 }
 export function layer(kind: Kind, id: string, form: Form = 'anel'): Layer {
   const text = {alert:'Valeu pelo apoio!',title:'Meu canal',camera:'',seal:'',image:''}[kind];
-  return { id, kind, form, text, x:48,y:48,scale:1,rotation:0,color:'#C4B5FD',ink:'#F2EDFF',panel:'#191223',opacity:100,display:true,typeface:'michroma',textScale:100,glow:0,outline:0,panelOpacity:88,motionMs:280,effect:'nenhum',entrance:'subir',exit:'desvanecer' };
+  return { id, kind, form, text, x:48,y:48,scale:1,rotation:0,color:'#D8CFFB',ink:'#F4F5F8',panel:'#151923',opacity:100,display:true,typeface:'michroma',textScale:100,glow:0,outline:0,panelOpacity:88,motionMs:280,effect:'nenhum',entrance:'subir',exit:'desvanecer' };
 }
 const audioDefaults = {
   sound: 'nenhum' as SoundName, soundUrl: '', soundVolume: 70,
@@ -106,8 +106,8 @@ function preset(name:string, form:Form, entries: [Kind,Partial<Layer>][]):Scene 
 }
 export const presets = [
   preset('Periélio','anel', [['camera',{x:704,y:380}],['title',{x:43,y:30,text:'No ar'}],['alert',{x:38,y:420,entrance:'lateral'}]]),
-  preset('Rádio lunar','pulso', [['seal',{x:840,y:32,color:'#AAE2CF'}],['alert',{x:42,y:34,color:'#AAE2CF',panel:'#112323',font:'body',typeface:'chakra',effect:'scanlines',text:'Mensagem recebida'}],['title',{x:42,y:456,font:'body',typeface:'chakra',text:'Frequência aberta'}]]),
-  preset('Ocultação','eclipse', [['camera',{x:35,y:37,scale:1.2,color:'#E8A8C8'}],['alert',{x:575,y:415,color:'#E8A8C8',panel:'#281728',entrance:'eclipse',exit:'desvanecer',text:'Apoio recebido'}]]),
+  preset('Rádio lunar','pulso', [['seal',{x:840,y:32,color:'#D8CFFB'}],['alert',{x:42,y:34,color:'#D8CFFB',panel:'#151923',font:'body',typeface:'chakra',effect:'scanlines',text:'Mensagem recebida'}],['title',{x:42,y:456,font:'body',typeface:'chakra',text:'Frequência aberta'}]]),
+  preset('Ocultação','eclipse', [['camera',{x:35,y:37,scale:1.2,color:'#D8CFFB'}],['alert',{x:575,y:415,color:'#D8CFFB',panel:'#151923',entrance:'eclipse',exit:'desvanecer',text:'Apoio recebido'}]]),
   preset('Cena vazia','anel',[]),
 ];
 export const example = {name:'Lua',amount:2500,message:'Um salve pra quem ficou até o fim!'};

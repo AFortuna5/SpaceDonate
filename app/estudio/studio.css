@@ -1,4 +1,4 @@
-.studio{--desk:#15101c;--edge:#49394f;--soft:#d0bfd7;max-width:1480px;margin:auto;padding:0 clamp(16px,4vw,64px) 40px;color:var(--text);font-family:var(--body)}
+.studio{--desk:#11141b;--edge:#3a414d;--soft:#c3c8d2;max-width:1480px;margin:auto;padding:0 clamp(16px,4vw,64px) 40px;color:var(--text);font-family:var(--body)}
 .studioNav,.studioHeading,.monitorTop,.monitorBottom,.rackHead,.studio footer,.studio .tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .studioNav{height:68px;border-bottom:1px solid var(--edge)}
 .studio a{text-underline-offset:4px}.studio a:hover{text-decoration:underline}
@@ -19,13 +19,13 @@
 .monitor{aspect-ratio:16/9;border-inline:1px solid var(--edge);overflow:hidden}
 .rackHead{margin:22px 0 8px}.layerList{border-top:1px solid var(--edge)}
 .studio .layerList button{display:flex;justify-content:space-between;gap:16px;text-align:left;width:100%;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--edge);padding:9px 12px}
-.studio .layerList button[aria-pressed=true]{background:#291e36;box-shadow:inset 3px 0 var(--onair-strong)}
+.studio .layerList button[aria-pressed=true]{background:#1d2330;box-shadow:inset 3px 0 var(--onair-strong)}
 .studio small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .studio .tools{justify-content:flex-start;flex-wrap:wrap;margin-top:12px}
 .inspector{padding-left:clamp(14px,2vw,30px);border-left:1px solid var(--edge)}
 .studio label{display:block;font:500 15px/1.4 var(--body);color:var(--soft);margin:12px 0 0}
 .studio label select,.studio label input:not([type=checkbox]){display:block;width:100%;min-width:0;margin-top:4px}
-.studio input:not([type=checkbox]):not([type=range]),.studio select{background:#16101f;border:1px solid var(--edge);color:var(--text);border-radius:4px;height:37px;padding:5px 9px}
+.studio input:not([type=checkbox]):not([type=range]),.studio select{background:#10141c;border:1px solid var(--edge);color:var(--text);border-radius:4px;height:37px;padding:5px 9px}
 .studio input[type=color]{cursor:pointer}.studio input[type=range]{height:16px;padding:0;accent-color:var(--onair-strong);box-shadow:none}
 .studio .output{float:right;color:var(--text)}.pair{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .studio .check{display:flex;gap:10px;align-items:center}.studio .check input{height:17px;width:17px;accent-color:var(--onair-strong)}

@@ -9,11 +9,11 @@ import './studio.css';
 
 const storage='spacedonate:scene:v1';
 const palettes=[
-  {name:'Lilás orbital',color:'#C4B5FD',ink:'#F2EDFF',panel:'#191223'},
-  {name:'Menta lunar',color:'#AAE2CF',ink:'#F2FFF9',panel:'#112323'},
-  {name:'Eclipse rosa',color:'#E8A8C8',ink:'#FFF3FA',panel:'#281728'},
-  {name:'Âmbar solar',color:'#FFC857',ink:'#FFF9EA',panel:'#2B2110'},
-  {name:'Ionosfera',color:'#8CD7FF',ink:'#F0FAFF',panel:'#102231'},
+  {name:'Lilás orbital',color:'#D8CFFB',ink:'#F4F5F8',panel:'#151923'},
+  {name:'Menta lunar',color:'#A9CFC4',ink:'#F2FFF9',panel:'#112323'},
+  {name:'Eclipse rosa',color:'#D2A4BB',ink:'#FFF3FA',panel:'#281728'},
+  {name:'Âmbar solar',color:'#D9B66A',ink:'#FFF9EA',panel:'#2B2110'},
+  {name:'Ionosfera',color:'#9DC8DF',ink:'#F0FAFF',panel:'#102231'},
 ];
 function Hint({children}:{children:ReactNode}) { return <p className="hint">{children}</p>; }
 
