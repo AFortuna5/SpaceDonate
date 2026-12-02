@@ -4,7 +4,9 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   if (!ledgerReady()) return Response.json({ error: "Ative o banco de alertas primeiro." }, { status: 503 });
-  if (req.headers.get("origin") && req.headers.get("origin") !== new URL(req.url).origin) return new Response(null, { status: 403 });
+  const origin = req.headers.get("origin");
+  const expected = process.env.PUBLIC_BASE_URL ? new URL(process.env.PUBLIC_BASE_URL).origin : null;
+  if (req.headers.get("sec-fetch-site") === "cross-site" || (origin && (expected ? origin !== expected : new URL(origin).host !== req.headers.get("host")))) return new Response(null, { status: 403 });
   const user = await currentUser();
   if (!user) return new Response(null, { status: 401 });
   const denied = await limited(req, "test-alert", 5, user.id);
