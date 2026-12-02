@@ -48,6 +48,14 @@
     }
   }
 
+  document.getElementById('rename').onsubmit = async event => {
+    event.preventDefault()
+    try {
+      const res = await fetch('/api/complete-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(event.target))) })
+      if (res.ok) { location.reload(); return }
+      document.getElementById('renameStatus').textContent = (await res.json()).error || 'Nome não alterado.'
+    } catch { document.getElementById('renameStatus').textContent = 'Não foi possível salvar.' }
+  }
   async function logout() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' })

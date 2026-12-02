@@ -31,7 +31,7 @@ export default function Page() {
     <section className="dashboard-grid">
       <div className="dash-stack">
         <div className="dash-panel">
-          <h2>Resumo operacional</h2>
+          <h2>Resumo operacional</h2><a href="/carteira">Ver histórico de apoios</a>
           <div className="metric-grid">
             <div className="metric"><span>Doações confirmadas</span><strong id="paidCount">—</strong></div>
             <div className="metric"><span>Total confirmado</span><strong id="paidTotal">—</strong></div>
@@ -59,7 +59,7 @@ export default function Page() {
       </div>
 
       <aside className="dash-panel">
-        <h2>Conta</h2><a href="/conta?verify">Confirmar meu e-mail</a>
+        <h2>Conta</h2><form id="rename"><label>Novo nome do canal<input name="creatorName" required maxLength={40}/></label><button className="btn">Salvar nome</button><p role="status" id="renameStatus"></p></form><a href="/conta?verify">Confirmar meu e-mail</a>
         <div id="socialLinks" className="auth-actions"></div><p id="socialStatus" role="status"></p>
         <div className="profile-line"><span>Canal</span><strong id="creatorName">...</strong></div>
         <div className="profile-line"><span>E-mail</span><strong id="email">...</strong></div>
