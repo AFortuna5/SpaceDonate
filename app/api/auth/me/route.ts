@@ -18,6 +18,7 @@ export async function GET() {
     const decoded = verifyAuthToken(token.value);
 
     const user = await prisma.user.findUnique({
+      select: { id: true, email: true, creatorName: true, createdAt: true },
       where: {
         id: decoded.id,
       },

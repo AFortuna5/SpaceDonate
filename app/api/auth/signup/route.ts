@@ -1,11 +1,14 @@
 
 import { NextResponse } from "next/server";
+import { limited } from "@/lib/limits";
 import bcrypt from "bcryptjs";
 import { signAuthToken, sessionSecret } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
+    const denied = await limited(req, "signup", 5);
+    if (denied) return denied;
     const body = await req.json().catch(() => null);
     const creatorName = typeof body?.creatorName === "string" ? body.creatorName.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -20,6 +23,7 @@ export async function POST(req: Request) {
 
     sessionSecret();
     const existingUser = await prisma.user.findFirst({
+      select: { id: true },
       where: {
         OR: [{ email: { equals: email, mode: "insensitive" } }, { creatorName }],
       },
@@ -35,6 +39,7 @@ export async function POST(req: Request) {
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
+      select: { id: true, email: true, creatorName: true },
       data: {
         creatorName,
         email,
