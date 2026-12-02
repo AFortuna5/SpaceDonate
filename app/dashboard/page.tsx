@@ -52,7 +52,8 @@ export default function Page() {
         </div>
 
         <div className="dash-panel">
-          <h2>Testar na live</h2>
+          <h2>Cena da live</h2>
+          <a className="btn" href="/estudio">Montar minha cena</a>
           <div><p>Use o link privado no OBS. Não o compartilhe no chat.</p>
             <button className="btn" id="sendTest" disabled>Enviar alerta de teste</button><p id="testStatus" role="status"></p></div>
         </div>

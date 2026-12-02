@@ -13,7 +13,7 @@ export default function Page() {
       </a>
       <nav className="nav-links" aria-label="Principal">
         <a href="#recursos">Constelação</a>
-        <a href="#como-funciona">Rota</a>
+        <a href="/estudio">Estúdio de cenas</a>
         <a href="/donate">Donate</a>
         <a href="/overlay?test=true">Overlay</a>
       </nav>
@@ -126,7 +126,7 @@ export default function Page() {
   <footer className="site-footer">
     <div className="wrap footer-inner">
       <span>SpaceDonate</span>
-      <span><a href="/donate">Donate</a> / <a href="/overlay?test=true">Overlay teste</a></span>
+      <span><a href="/estudio">Estúdio de cenas</a> / <a href="/overlay?test=true">Overlay teste</a></span>
     </div>
   </footer>
       <Script src="/space-field.js" />

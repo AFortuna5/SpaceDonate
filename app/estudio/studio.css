@@ -1,0 +1,35 @@
+.studio{--desk:#15101c;--edge:#49394f;--soft:#d0bfd7;max-width:1480px;margin:auto;padding:0 clamp(16px,4vw,64px) 40px;color:var(--text);font-family:var(--body)}
+.studioNav,.studioHeading,.monitorTop,.monitorBottom,.rackHead,.studio footer,.studio .tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.studioNav{height:68px;border-bottom:1px solid var(--edge)}
+.studio a{text-underline-offset:4px}.studio a:hover{text-decoration:underline}
+.studioHeading{padding:36px 0 24px}.studioHeading h1{font:400 clamp(28px,3.1vw,49px)/1.14 var(--display);letter-spacing:-.025em;margin:0}.studioHeading p{color:var(--soft);margin:10px 0 0}
+.studio h2{font:500 21px/1.25 var(--body);margin:0}
+.studio button,.studio select{color:var(--text);font:500 15px var(--body);cursor:pointer;background:var(--desk);border:1px solid var(--edge);border-radius:4px;padding:8px 12px}
+.studio button:disabled,.studio select:disabled{opacity:.53;cursor:default}
+.studio button:not(:disabled):hover,.studio select:focus-visible{border-color:var(--onair-strong)}
+.studio .send{background:var(--onair-strong);color:#1d1031;border-color:transparent;padding:11px 18px}
+.modelStrip{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:18px}
+.studio .modelStrip button{display:flex;align-items:center;gap:9px;background:transparent;border:0;border-radius:0;padding:8px 18px 8px 0;margin-right:12px}
+.modelStrip svg,.modelStrip span{width:29px;height:29px;color:var(--onair-strong);text-align:center;font-size:24px;line-height:29px}
+.studioGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,27%);align-items:start;gap:clamp(18px,3vw,40px)}
+.bench,.inspector{min-width:0}
+.monitorTop,.monitorBottom{background:var(--desk);padding:9px 14px;border:1px solid var(--edge)}
+.monitorTop{border-bottom:0}.monitorTop strong{overflow-wrap:anywhere}.monitorBottom{border-top:0}
+.monitorTop span,.monitorBottom span,.rackHead span,.studio footer,.studio .tools>span,.studio small{color:var(--soft);font-size:14px}
+.monitor{aspect-ratio:16/9;border-inline:1px solid var(--edge);overflow:hidden}
+.rackHead{margin:22px 0 8px}.layerList{border-top:1px solid var(--edge)}
+.studio .layerList button{display:flex;justify-content:space-between;gap:16px;text-align:left;width:100%;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--edge);padding:9px 12px}
+.studio .layerList button[aria-pressed=true]{background:#291e36;box-shadow:inset 3px 0 var(--onair-strong)}
+.studio small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio .tools{justify-content:flex-start;flex-wrap:wrap;margin-top:12px}
+.inspector{padding-left:clamp(14px,2vw,30px);border-left:1px solid var(--edge)}
+.studio label{display:block;font:500 15px/1.4 var(--body);color:var(--soft);margin:12px 0 0}
+.studio label select,.studio label input:not([type=checkbox]){display:block;width:100%;min-width:0;margin-top:4px}
+.studio input:not([type=checkbox]):not([type=range]),.studio select{background:#16101f;border:1px solid var(--edge);color:var(--text);border-radius:4px;height:37px;padding:5px 9px}
+.studio input[type=color]{cursor:pointer}.studio input[type=range]{height:16px;padding:0;accent-color:var(--onair-strong);box-shadow:none}
+.studio output{float:right;color:var(--text)}.pair{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio .check{display:flex;gap:10px;align-items:center}.studio .check input{height:17px;width:17px;accent-color:var(--onair-strong)}
+.studio details{margin-top:20px;padding:14px 0;border-block:1px solid var(--edge)}.studio summary{cursor:pointer}.studio details button{margin-top:16px}
+.studio footer{justify-content:flex-start;flex-wrap:wrap;margin-top:26px}.studio dialog{color:var(--text);background:var(--desk);width:min(460px,92vw);border:1px solid var(--edge);border-radius:8px;padding:24px}.studio dialog::backdrop{background:#090511bc}
+.studio dialog p{line-height:1.55}.studio dialog>button:last-child{margin-top:16px}
+@media(max-width:760px){.studioGrid{grid-template-columns:1fr}.inspector{border-left:0;padding:18px 0 0;border-top:1px solid var(--edge)}.studioHeading{align-items:flex-start;flex-wrap:wrap;padding:22px 0 10px}.studio .modelStrip button{font-size:14px;padding-right:6px;margin:0}.modelStrip{gap:6px}.rackHead{margin-top:14px}}
